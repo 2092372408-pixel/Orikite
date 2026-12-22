@@ -158,9 +158,14 @@ async function initAuthSession() {
       $('addCourseBtn')?.classList.add('hidden');
       document.querySelectorAll('a[href="/upload.html"]').forEach((el) => el.classList.add('hidden'));
     }
-    if (authInfo.personalModel?.available) {
+    const localLessons = authInfo.standaloneMode && authInfo.authenticated && authInfo.canManageSecrets;
+    if (authInfo.personalModel?.available || localLessons) {
       EduLessons.bind({ origin: location.origin, uid: UID, sid: authInfo.currentSessionId,
-        request: async data => (await eduFetch(data.action === 'convert' ? '/api/account/lesson-convert' : data.action === 'publish' ? '/api/account/lesson-publish' : '/api/account/lesson-progress', {
+        local: localLessons, localModel: () => modelReady && _llmConfig.model,
+        request: localLessons ? async data => (await eduFetch('/api/local/lesson-convert', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sections: data.sections }),
+        })).json() : async data => (await eduFetch(data.action === 'convert' ? '/api/account/lesson-convert' : data.action === 'publish' ? '/api/account/lesson-publish' : '/api/account/lesson-progress', {
           method: 'POST', redirect: 'error', headers: { 'Content-Type': 'application/json', 'X-EduPilot-Uid': data.uid,
             ...(data.personal && EduKeys.personalHeaders(location.origin)) },
           body: JSON.stringify(data),

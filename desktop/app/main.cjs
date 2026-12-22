@@ -6,8 +6,8 @@ const { randomUUID } = require('node:crypto');
 const { pathToFileURL } = require('node:url');
 const { prepareWorkspace } = require('./workspace.cjs');
 const {
-  configuredLocation, existingLearningData, proposedLocation,
-  queueLocationMove, completePendingMove, writeConfig,
+  configuredLocation, proposedLocation,
+  queueLocationMove, completePendingMove,
 } = require('./storage-location.cjs');
 const {
   readConnectionConfig, writeConnectionConfig, normalizeCloudUrl, probeCloudServer,
@@ -56,10 +56,6 @@ const pages = new Map();
 const statusFile = path.join(__dirname, 'status.html');
 const statusURL = pathToFileURL(statusFile).href;
 const preferences = { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true };
-const windowsTitleBar = process.platform === 'win32'
-  ? { titleBarStyle: 'hidden', titleBarOverlay: { color: '#ffffff', symbolColor: '#18181b', height: 48 } }
-  : {};
-const desktopFrameCSS = fs.readFileSync(path.join(__dirname, 'window-frame.css'), 'utf8');
 
 function emitState(next) {
   desktopState = {
@@ -72,8 +68,7 @@ function emitState(next) {
   reflectState(desktopState);
 }
 
-async function setupStorageOnFirstLaunch() {
-  if (process.env.EDUPILOT_APP_DATA) return true;
+async function showMigrationWarning() {
   if (storageMigrationWarning) {
     await dialog.showMessageBox({
       type: 'warning', title: 'Orikite · 数据迁移未完成',
@@ -82,31 +77,7 @@ async function setupStorageOnFirstLaunch() {
         '\n本次继续使用原学习数据目录。请检查磁盘空间和写入权限后再试。',
       buttons: ['继续打开 Orikite'], noLink: true,
     });
-  }
-  if (configuredLocation(defaultUserData) !== defaultUserData ||
-      existingLearningData(defaultUserData)) return true;
-  const choice = await dialog.showMessageBox({
-    type: 'info', title: 'Orikite · 本地学习数据位置',
-    message: '选择本地数据存储位置',
-    detail: '课程、学习进度及设置默认保存在系统用户数据目录，你也可以选择其他本地磁盘位置。',
-    buttons: ['使用默认位置', '选择学习数据位置'], defaultId: 0, cancelId: 0, noLink: true,
-  });
-  if (choice.response !== 1) return true;
-  const selected = await dialog.showOpenDialog({
-    title: '选择存放学习数据的文件夹',
-    properties: ['openDirectory', 'createDirectory'],
-  });
-  if (selected.canceled || !selected.filePaths[0]) return true;
-  try {
-    const destination = proposedLocation(defaultUserData, defaultUserData, selected.filePaths[0]);
-    fs.mkdirSync(destination, { recursive: true });
-    writeConfig(defaultUserData, destination);
-    app.relaunch();
-    app.quit();
-    return false;
-  } catch (error) {
-    dialog.showErrorBox('学习数据位置未更改', error.message + '\n将继续使用默认位置。');
-    return true;
+    storageMigrationWarning = null;
   }
 }
 
@@ -172,7 +143,7 @@ function showWindow() {
       width: 1360, height: 900, minWidth: 850, minHeight: 620,
       title: 'Orikite', backgroundColor: '#f7f7f8',
       icon: path.join(__dirname, 'logo.png'),
-      ...windowsTitleBar, webPreferences: preferences,
+      webPreferences: preferences,
     });
     if (process.platform === 'win32') {
       mainWindow.setAutoHideMenuBar(true);
@@ -186,11 +157,6 @@ function showWindow() {
 
 function secureWindow(window) {
   pages.set(window, activeOrigin || statusURL);
-  if (process.platform === 'win32') {
-    window.webContents.on('did-finish-load', () => {
-      window.webContents.insertCSS(desktopFrameCSS).catch(error => console.warn('Desktop titlebar style:', error.message));
-    });
-  }
   window.on('close', event => { if (!quitting) { event.preventDefault(); window.hide(); } });
   window.on('closed', () => pages.delete(window));
   window.webContents.on('will-navigate', (event, url) => {
@@ -311,7 +277,7 @@ async function startLocalService() {
     EDUPILOT_INSTANCE_ID: fs.readFileSync(instance, 'utf8').trim(),
   };
   for (const key of Object.keys(env)) {
-    if (/^LLM_|^(?:TAVILY_API_KEY|GITHUB_TOKEN|DASHSCOPE_API_KEY|SILICONFLOW_API_KEY)$/.test(key)) delete env[key];
+    if (/^LLM_|^(?:OPENAI_API_KEY|TAVILY_API_KEY|GITHUB_TOKEN|DASHSCOPE_API_KEY|SILICONFLOW_API_KEY|EDUOWL_ADMIN_TOKEN)$/.test(key)) delete env[key];
   }
   const pythonRoot = app.isPackaged ? path.join(process.resourcesPath, 'python') : path.resolve(__dirname, '../../.desktop-build/python');
   const python = process.platform === 'win32' ? path.join(pythonRoot, 'python.exe') : path.join(pythonRoot, 'bin/python3');
@@ -353,10 +319,13 @@ async function start() {
   const userData = app.getPath('userData');
   const configRoot = process.env.EDUPILOT_APP_DATA ? userData : defaultUserData;
   connection = readConnectionConfig(configRoot, {
-    hasExistingLocalData: existingLearningData(configRoot) || existingLearningData(userData),
-    defaultLocal: Boolean(process.env.EDUPILOT_APP_DATA),
+    defaultLocal: true,
   });
   installSessionGuards();
+  ipcMain.on('desktop:choose-mode', event => {
+    if (event.sender === mainWindow?.webContents && connection.mode === 'local'
+        && ownsURL(event.sender.getURL())) openConnectionSetup();
+  });
 
   for (const [channel, action] of Object.entries({
     state: () => desktopState,
@@ -375,7 +344,7 @@ async function start() {
       return connectToCloud(norm.origin);
     },
     'use-local': async () => {
-      if (!(await setupStorageOnFirstLaunch())) return { ok: false, relaunching: true };
+      await showMigrationWarning();
       connection = writeConnectionConfig(configRoot, { mode: 'local' });
       await startLocalService();
       return { ok: true };
@@ -395,9 +364,9 @@ async function start() {
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: '打开 Orikite', click: showWindow },
     { label: '重新连接', click: () => { if (connection.mode === 'cloud') connectToCloud(connection.cloudUrl); else service?.restart(); } },
-    ...(!connection.lockedByEnv ? [{ label: '切换云端 / 本地模式…', click: openConnectionSetup }] : []),
+    ...(!connection.lockedByEnv ? [{ label: '切换云端 / 本地模式…', accelerator: 'CmdOrCtrl+Shift+L', click: openConnectionSetup }] : []),
     { type: 'separator' },
-    { label: '打开学习数据文件夹', click: () => shell.openPath(path.join(userData, 'data')) },
+    { label: '打开学习数据文件夹', click: () => shell.openPath(path.join(userData, 'workspace', 'data')) },
     { label: '更改学习数据位置…', click: chooseNewStorageLocation },
     { type: 'separator' },
     { label: '退出 Orikite', click: () => app.quit() },
@@ -406,9 +375,9 @@ async function start() {
     { label: 'Orikite', submenu: [
       { label: '显示工作台', click: showWindow },
       { label: '重新连接', click: () => { if (connection.mode === 'cloud') connectToCloud(connection.cloudUrl); else service?.restart(); } },
-      ...(!connection.lockedByEnv ? [{ label: '切换云端 / 本地模式…', click: openConnectionSetup }] : []),
+      ...(!connection.lockedByEnv ? [{ label: '切换云端 / 本地模式…', accelerator: 'CmdOrCtrl+Shift+L', click: openConnectionSetup }] : []),
       { type: 'separator' },
-      { label: '打开学习数据文件夹', click: () => shell.openPath(path.join(userData, 'data')) },
+      { label: '打开学习数据文件夹', click: () => shell.openPath(path.join(userData, 'workspace', 'data')) },
       { label: '更改学习数据位置…', click: chooseNewStorageLocation },
       { type: 'separator' },
       { role: 'quit', label: '退出 Orikite' },
@@ -420,11 +389,9 @@ async function start() {
   if (connection.mode === 'cloud' && connection.cloudUrl) {
     showWindow();
     await connectToCloud(connection.cloudUrl);
-  } else if (connection.mode === 'local') {
-    if (await setupStorageOnFirstLaunch()) await startLocalService();
   } else {
-    showWindow();
-    emitState({ phase: 'setup', mode: 'unconfigured', cloudUrl: '' });
+    await showMigrationWarning();
+    await startLocalService();
   }
 }
 

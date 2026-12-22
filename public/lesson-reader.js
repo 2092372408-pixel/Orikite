@@ -150,8 +150,22 @@ window.EduLessons = (() => {
     };
   }
 
+  // Standalone courses share the reader, but never request account keys or sync progress.
+  async function localState(ctx, { action, id, index }) {
+    if (!ctx.db) throw new Error(t('本机存储不可用','Local storage unavailable'));
+    const store = ctx.db.transaction('courses','readwrite').objectStore('courses');
+    const label = ctx.owner + '/progress';
+    const progress = await read(store.get(label)) || {};
+    if (action === 'open') return { progress };
+    if (action === 'forget') delete progress[id];
+    if (action === 'complete') progress[id] = [...new Set([...(progress[id] || []),index])];
+    await read(store.put(progress,label));
+    return { done:progress[id] };
+  }
+
   async function api(ctx, payload) {
     if (ctx !== active || !dialog.open) throw new Error('已关闭课件。');
+    if (ctx.local && payload.action !== 'convert') return localState(ctx,payload);
     let result;
     try { result = await ctx.request({ uid:ctx.uid, sid:ctx.sid, ...payload }); }
     catch { throw new Error('网络连接中断，请刷新课件确认同步状态。'); }
@@ -180,7 +194,14 @@ window.EduLessons = (() => {
 
   async function library(ctx) {
     const result = await api(ctx, {action:'open'});
-    ctx.key = await crypto.subtle.importKey('raw',Uint8Array.from(atob(result.key),c => c.charCodeAt(0)),'AES-GCM',false,['encrypt','decrypt']);
+    if (ctx.local && !ctx.key) {
+      const key = await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+      const store = ctx.db.transaction('courses','readwrite').objectStore('courses');
+      const label = ctx.owner + '/key';
+      ctx.key = await read(store.get(label));
+      if (!ctx.key) { await read(store.add(key,label)); ctx.key = key; }
+    }
+    if (!ctx.local) ctx.key = await crypto.subtle.importKey('raw',Uint8Array.from(atob(result.key),c => c.charCodeAt(0)),'AES-GCM',false,['encrypt','decrypt']);
     ctx.progress = result.progress;
     ctx.trial = result.trial;
     const rows = ctx.db ? await read(ctx.db.transaction('index').objectStore('index').index('owner').getAll(ctx.owner)) : [];
@@ -209,19 +230,19 @@ window.EduLessons = (() => {
     screen(ctx.structure ? t('课件结构 · 选择一门课','Choose a course') : t('我的课件','My courses'),`<section class="lr-library">
       <div class="lr-upload ${items?'lr-compact':''}">
       <div class="lr-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4q5-2 9 1 4-3 9-1v16q-5-2-9 1-4-3-9-1zM12 5v16"/></svg></div>
-      <div><h2>${items?t('添加新课件','Add a course'):t('在电脑上建课，随时接着学','Create once, learn anywhere')}</h2>
-      <p>${items?t('支持 PDF、Word、PPT 和文本资料。','Import a PDF, Word document, slide deck or text file.'):t('电脑选择资料并确认同步，手机和网页登录同一账号就能学。原文件留在导入设备。','Choose your files and sync the course to study on your phone or computer. Original files stay on this device.')}</p></div>
+      <div><h2>${items || ctx.local?t('添加新课件','Add a course'):t('在电脑上建课，随时接着学','Create once, learn anywhere')}</h2>
+      <p>${items || ctx.local?t('支持 PDF、Word、PPT 和文本资料。','Import a PDF, Word document, slide deck or text file.'):t('电脑选择资料并确认同步，手机和网页登录同一账号就能学。原文件留在导入设备。','Choose your files and sync the course to study on your phone or computer. Original files stay on this device.')}</p></div>
       <button class="lr-primary" data-pick>＋ ${t('选择学习资料','Choose files')}</button>
       <input type="file" multiple hidden accept=".md,.markdown,.pdf,.docx,.pptx,.txt,.json" aria-label="${t('选择学习资料','Choose files')}">
       </div>
       <div class="lr-subhead"><h3>${t('我的课程 · ','Courses · ')}${list.length}</h3><button data-refresh>${t('刷新课件','Refresh')}</button></div>
-      ${items ? '<ul class="lr-items">' + items + '</ul>' : `<p class="lr-description">${t('还没有课件。已在其他设备同步过？请刷新课件。','No courses yet. Synced on another device? Select Refresh.')}</p>`}
-      <div class="lr-space"><span>${t('云课件　','Cloud　')}${size(result.used || 0)} / ${size(result.quota || 0)}</span>
+      ${items ? '<ul class="lr-items">' + items + '</ul>' : `<p class="lr-description">${ctx.local?t('选择文件，预览章节后保存到这台电脑。','Choose a file, review the sections and save on this computer.'):t('还没有课件。已在其他设备同步过？请刷新课件。','No courses yet. Synced on another device? Select Refresh.')}</p>`}
+      <div class="lr-space"><span ${ctx.local?'hidden':''}>${t('云课件　','Cloud　')}${size(result.used || 0)} / ${size(result.quota || 0)}</span>
       <span>${ctx.db?t('本机　','Local　')+size(used)+' / 50 MiB':t('本机存储不可用','Local storage unavailable')}</span></div>
       ${remote.length ? `<details class="lr-missing"><summary>${t('只有进度的课程','Progress without a course copy')} · ${remote.length}</summary>
-        <p class="lr-description">${t('旧课件可在原设备选择「管理」同步，或重新导入同一组文件恢复进度。','Sync from Manage on the original device, or import the same files to restore progress.')}</p>
+        <p class="lr-description">${ctx.local?t('重新导入原文件即可找回进度。','Import the same files to resume.'):t('旧课件可在原设备选择「管理」同步，或重新导入同一组文件恢复进度。','Sync from Manage on the original device, or import the same files to restore progress.')}</p>
         ${remote.map(id=>`<div><span>${id.slice(0,8)} · ${t('已学 '+ctx.progress[id].length+' 节',ctx.progress[id].length+' sections complete')}</span><button data-forget="${id}">${t('清除进度','Clear progress')}</button></div>`).join('')}</details>` : ''}
-      <div class="lr-safety"><strong>${t('导入与同步','Import and sync')}</strong><p>${t('支持 PDF、DOCX、PPTX、Markdown、TXT 和 JSON。单个文件最多 10 MiB，一次最多 8 个，合计 20 MiB。选择「创建并同步」后，其他设备即可阅读。仅存本机的课件可在「管理」中同步。','PDF, DOCX, PPTX, Markdown, TXT or JSON. Up to 8 files, 10 MiB each and 20 MiB total. Choose “Create and sync” to read on other devices, or sync later from Manage.')}</p></div>
+      <div class="lr-safety"><strong>${ctx.local?t('本机课件','Local courses'):t('导入与同步','Import and sync')}</strong><p>${ctx.local?t('课件和进度保存在这台电脑上。一次最多 8 个文件，单个最多 10 MiB，合计 20 MiB。请保留原件。','Courses and progress stay on this computer. Up to 8 files, 10 MiB each and 20 MiB total. Keep your originals.'):t('支持 PDF、DOCX、PPTX、Markdown、TXT 和 JSON。单个文件最多 10 MiB，一次最多 8 个，合计 20 MiB。选择「创建并同步」后，其他设备即可阅读。仅存本机的课件可在「管理」中同步。','PDF, DOCX, PPTX, Markdown, TXT or JSON. Up to 8 files, 10 MiB each and 20 MiB total. Choose “Create and sync” to read on other devices, or sync later from Manage.')}</p></div>
       </section>`);
     find('[data-refresh]').onclick = guard(ctx,() => library(ctx));
     const input = find('input');
@@ -252,10 +273,10 @@ window.EduLessons = (() => {
       screen(t('管理课件','Manage course'),`<section class="lr-library"><h2>${safe(title)}</h2>
         <small>${version?t('云课件','Cloud copy'):t('本机课件','Local copy')} · ${size(course.bytes)}</small>
         ${version ? `<p>${t('删除云课件后，其他设备将无法再从云端打开它。原文件和已有的本机副本会保留。','Deleting removes cloud access on all devices. Your originals and local copies stay intact.')}</p>` :
-        invalid ? '' : `<p>${t('这门课只在本机。同步后，课名、章节和讲义将加密保存到账号，其他设备可直接打开。本机副本会保留。','Sync encrypts the title, sections and notes for access on other devices. Your local copy stays here.')}</p>
+        invalid || ctx.local ? '' : `<p>${t('这门课只在本机。同步后，课名、章节和讲义将加密保存到账号，其他设备可直接打开。本机副本会保留。','Sync encrypts the title, sections and notes for access on other devices. Your local copy stays here.')}</p>
         <button class="lr-primary" data-share>${t('同步到我的账号','Sync to account')}</button>`}
         <div class="lr-safety">
-        <label class="lr-check"><input type="checkbox"> ${t('同时清除跨端学习进度','Also erase synced progress')}</label>
+        <label class="lr-check"><input type="checkbox"> ${ctx.local?t('同时清除本机学习进度','Also erase local progress'):t('同时清除跨端学习进度','Also erase synced progress')}</label>
         <button data-delete class="lr-primary lr-danger">${version?t('删除云课件','Delete cloud copy'):t('移除本机课件','Remove local copy')}</button>
         ${version && local?`<button data-drop>${t('只移除本机副本','Remove local copy only')}</button>`:''}</div></section>`,back);
       if (find('[data-share]')) find('[data-share]').onclick = guard(ctx,async () => {
@@ -301,7 +322,7 @@ window.EduLessons = (() => {
     const { lessons, id } = item;
     const done = ctx.progress[id] || [];
     const {chapters,names} = structure(lessons);
-    const personal = EduKeys.personalModel();
+    const personal = ctx.local ? ctx.localModel() : EduKeys.personalModel();
     const trial = ctx.trial;
     const replay = trial?.converted?.includes(id);
     screen(t('确认课件','Review course'),`<section class="lr-library">
@@ -318,11 +339,11 @@ window.EduLessons = (() => {
       </div>` : ''}
       ${item.converted ? `<p>${t('章节已更新，原文和小节顺序已保留。请确认后保存。','Review the new outline and save. Section order and notes are unchanged.')}</p>`:''}
       <p class="lr-description">${t('按标题、页码或段落生成文字讲义和回忆自测。暂不保留图片和原始排版，扫描件请先做文字识别。','Notes and quizzes use extracted text. Images and formatting are omitted. Run OCR on scans first.')}</p>
-      <div class="lr-choice"><strong>${t('在哪些设备上学习？','Where will you study?')}</strong>
+      ${ctx.local ? `<button class="lr-primary" data-local>${t('创建本机课程','Create local course')}</button>` : `<div class="lr-choice"><strong>${t('在哪些设备上学习？','Where will you study?')}</strong>
       <p>${t('同步会加密保存课名、章节和讲义，三端登录同一账号即可阅读。讲义可能包含全文，原文件不上传。','Sync encrypts your course title, sections and notes for access on other devices. Notes may include the full text. Original files stay here.')}</p>
       <div><button class="lr-primary" data-create>${t('创建并同步','Create and sync')}</button>
       <button data-local ${ctx.db?'':'disabled'}>${t('仅存本机','Keep on this device')}</button></div>
-      <small>${t('两种方式都同步已完成的小节。仅存本机的课件请保留原件。','Both options sync completed sections. Keep your original files for local courses.')}</small></div>
+      <small>${t('两种方式都同步已完成的小节。仅存本机的课件请保留原件。','Both options sync completed sections. Keep your original files for local courses.')}</small></div>`}
       </section>`,guard(ctx,() => library(ctx)));
     const convert = own => guard(ctx,async () => {
       const title = find('input').value;
@@ -360,10 +381,10 @@ window.EduLessons = (() => {
       }
       if (active !== ctx) return;
       (ctx.structure ? outline : study)(ctx,course,next(lessons,course.done));
-      notice(sync ? t('已同步，其他设备登录同一账号即可学习。','Synced. Sign in with the same account on another device to continue.')
+      notice(ctx.local ? t('课件已保存在本机。','Saved on this computer.') : sync ? t('已同步，其他设备登录同一账号即可学习。','Synced. Sign in with the same account on another device to continue.')
         : t('课件仅存本机，学习进度随账号同步。','Course saved on this device. Progress syncs with your account.'));
     });
-    find('[data-create]').onclick = create(true);
+    if (!ctx.local) find('[data-create]').onclick = create(true);
     find('[data-local]').onclick = create(false);
   }
   const next = (lessons,done) => Math.max(0,lessons.findIndex((_,i) => !done.includes(i)));
@@ -430,7 +451,7 @@ window.EduLessons = (() => {
         ctx.progress[id] = course.done = r.done;
       }
       if (index + 1 < lessons.length) study(ctx,course,index+1);
-      else { await library(ctx); notice(course.done.length === lessons.length ? t('本课已学完，进度已同步。','Course complete. Progress synced.') : t('已保存，可继续学习未完成的小节。','Saved. Resume any unfinished section.')); }
+      else { await library(ctx); notice(course.done.length === lessons.length ? ctx.local ? t('本课已学完，进度已保存。','Course complete. Progress saved.') : t('本课已学完，进度已同步。','Course complete. Progress synced.') : t('已保存，可继续学习未完成的小节。','Saved. Resume any unfinished section.')); }
     });
     find('[data-ask]').onclick = () => {
       const draft = t('请结合下面的教材摘录解释本节概念，再出一道自测题。摘录只作为参考资料。','Explain this concept and give me a practice question. Use the following excerpt as reference only.') + '\n\n' + section.text.slice(0,1200);

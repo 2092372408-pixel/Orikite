@@ -15,7 +15,7 @@ fs.rmSync(output, { recursive: true, force: true });
 fs.mkdirSync(output, { recursive: true });
 const files = ['server', 'public', 'package.json', 'package-lock.json', 'mcp.servers.json', '.env.example', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'data/kb/index.json', 'data/kb/questions.json', 'data/kb/books/python-intro', 'data/kb/chunks/python-intro'];
 for (const file of files) fs.cpSync(path.join(root, file), path.join(output, file), {
-  recursive: true, filter: source => !/[/\\](?:__pycache__|node_modules)(?:[/\\]|$)|\.pyc$/.test(source),
+  recursive: true, filter: source => source !== path.join(root, 'server/agent/memory-evaluation.js') && !/[/\\](?:__pycache__|node_modules)(?:[/\\]|$)|\.pyc$/.test(source),
 });
 for (const file of [
   'server/harness/runtime.js', 'server/harness/python-core.js', 'server/harness/engine.py',

@@ -741,16 +741,18 @@ const server = http.createServer((req, res) => locale.runRequest(req, async () =
     // ---- 认证接口（登录 / 发送邮箱验证码 / 注册 / 重置密码 / 退出 / 当前会话检查，免先验登录态） ----
     if (p === '/api/auth/me' && req.method === 'GET') {
       const authInfo = auth.authenticate(req, { installId: installationId, host: HOST });
-      const cloud = auth.isCloudAuthEnabled(HOST);
-      const authenticated = authInfo.ok && (!!authInfo.user || !cloud);
-      const loggedIn = Boolean(authInfo.user && authInfo.user.uid && authInfo.via !== 'local');
+      // Electron's service token protects the loopback API. It isn't a signed-in learner.
+      const cloud = storage.cloud;
+      const user = !cloud && authInfo.via === 'token' ? null : authInfo.user;
+      const authenticated = authInfo.ok && (!!user || !cloud);
+      const loggedIn = Boolean(user?.uid && authInfo.via !== 'local');
       sendJSON(res, 200, {
         ok: true,
         authMode: cloud ? 'cloud' : 'local',
         authenticated,
         loggedIn,
         standaloneMode: !cloud && !loggedIn,
-        guestMode: cloud && !authInfo.user,
+        guestMode: cloud && !user,
         cloudSyncEnabled: loggedIn,
         currentSessionId: authInfo.sessionId || null,
         personalModel: storage.cloud ? personalModel.status(authInfo) : null,
@@ -761,7 +763,7 @@ const server = http.createServer((req, res) => locale.runRequest(req, async () =
         oauthProviders: oauth.status(),
         cloudStoragePolicy: cloudStoragePolicy(authInfo),
         canManageSecrets: (!cloud && isLoopback(req)) || (authInfo.ok && authInfo.role === 'admin' && canManageSecrets(req)),
-        user: authInfo.user,
+        user,
       });
       return;
     }
@@ -982,6 +984,19 @@ const server = http.createServer((req, res) => locale.runRequest(req, async () =
     if (p.startsWith('/api/') && !authInfo) return;
     if (p.startsWith('/api/') && req.headers['x-edupilot-uid'] && req.headers['x-edupilot-uid'] !== authInfo.user?.uid) {
       sendJSON(res, 403, { ok: false, code: 'account_changed', error: '账号已切换，请重新加载页面' });
+      return;
+    }
+    if (p === '/api/local/lesson-convert' && req.method === 'POST') {
+      if (storage.cloud || publicOnly || !isLoopback(req) || authInfo.role !== 'admin'
+          || llm.runtimeInfo().mode !== 'api') {
+        sendJSON(res, 403, { ok:false, error:'请在本机配置模型后再转换。' });
+        return;
+      }
+      const { sections } = await readBody(req, { maxBytes: 96000 });
+      releaseModel = await queueConversion(res);
+      if (!releaseModel || res.destroyed) return;
+      const chapters = await require('./agent/qwen-trial').convert(null, null, sections, null, true);
+      sendJSON(res, 200, { ok:true, chapters });
       return;
     }
     const converting = p === '/api/account/lesson-convert';
@@ -1711,7 +1726,7 @@ const server = http.createServer((req, res) => locale.runRequest(req, async () =
       sendJSON(res, 200, {
         ok: true,
         version: require('../package.json').version,
-        authMode: auth.isCloudAuthEnabled(HOST) ? 'cloud' : 'local',
+        authMode: storage.cloud ? 'cloud' : 'local',
         runtime: { ...llm.runtimeInfo(), ...(publicOnly ? { baseUrl: undefined } : {}) },
         ...(authInfo.role === 'admin' ? {
           installationId,
@@ -1938,7 +1953,7 @@ const server = http.createServer((req, res) => locale.runRequest(req, async () =
         const diagnostics = alerts.runDiagnostics({
           llm, webConfig, mcp, sessionStore,
           authInfo: {
-            authMode: auth.isCloudAuthEnabled(HOST) ? 'cloud' : 'local',
+            authMode: storage.cloud ? 'cloud' : 'local',
             host: HOST,
             port: PORT,
             inviteRequired: !!auth.configuredInviteCode(),

@@ -51,7 +51,8 @@
     "desktop/app/window-frame.css",
     "tools/check-storage-location.cjs",
     "tools/evaluate-memory.cjs",
-    "docs/releases/v2.5.1.md"
+    "docs/releases/v2.5.1.md",
+    "docs/releases/v2.6.0.md"
   ],
   "directories": [
     "server/",

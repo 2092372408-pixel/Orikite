@@ -406,6 +406,7 @@ window.EduStart = (() => {
       if (login === 'failed') find('introError').textContent = t('登录未完成，请重试或先看看页面。','Sign-in failed. Retry or preview Orikite first.');
       return;
     }
+    if (config.localSetup && /Electron\//.test(navigator.userAgent)) return;
     if (url.searchParams.get('lesson') || (auth.guestMode && (config.preview || url.searchParams.get('demo') === '1'))) return;
     try { if (localStorage.getItem(storageKey)) return; } catch {}
     if (auth.guestMode) welcome();

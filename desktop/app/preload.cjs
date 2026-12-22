@@ -5,6 +5,15 @@ const localOrigin = argument('--edupilot-origin');
 if (localOrigin && location.origin === localOrigin && !localStorage.getItem('eduowl_uid')) {
   localStorage.setItem('eduowl_uid', argument('--edupilot-uid'));
 }
+// The local sign-in action opens the native mode chooser without exposing IPC to pages.
+if (localOrigin && location.origin === localOrigin && window === window.top) {
+  document.addEventListener('click', event => {
+    if (!event.isTrusted || !event.target.closest('#accountLoginBtn, #settingsLoginBtn, #syncStatusPill')) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    ipcRenderer.send('desktop:choose-mode');
+  }, true);
+}
 // Only the local recovery / connection setup screen receives privileged desktop controls.
 if (location.protocol === 'file:') contextBridge.exposeInMainWorld('edupilotDesktop', {
   state: () => ipcRenderer.invoke('desktop:state'),

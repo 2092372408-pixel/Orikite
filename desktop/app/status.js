@@ -10,7 +10,7 @@ function showSetup(state) {
   $('connectError').hidden = true;
   $('connectCloudBtn').disabled = false;
   $('useLocalBtn').disabled = false;
-  $('cloudUrlInput').focus();
+  $('connectCloudBtn').focus();
 }
 
 function update(state) {
@@ -39,7 +39,7 @@ function update(state) {
   $('switchModeFromFail').hidden = Boolean(state?.lockedByEnv);
   $('progress').hidden = failed;
   $('statusNote').textContent = isCloud
-    ? '云端账号模式下，登录凭证安全保存在本机并自动连接云端注册与隔离空间。'
+    ? '用同一账号登录，即可在电脑和手机间继续学习。'
     : '本地单机模式下，教材、对话与学习进度仅保存在这台电脑上。';
 }
 
@@ -64,14 +64,14 @@ async function handleCloudConnect() {
       errBox.hidden = false;
       $('connectCloudBtn').disabled = false;
       $('useLocalBtn').disabled = false;
-      $('connectCloudBtn').textContent = '连接云端并注册 / 登录';
+      $('connectCloudBtn').textContent = '打开云端学习空间';
     }
   } catch (e) {
     errBox.textContent = e?.message || '无法连接云端服务器';
     errBox.hidden = false;
     $('connectCloudBtn').disabled = false;
     $('useLocalBtn').disabled = false;
-    $('connectCloudBtn').textContent = '连接云端并注册 / 登录';
+    $('connectCloudBtn').textContent = '打开云端学习空间';
   }
 }
 

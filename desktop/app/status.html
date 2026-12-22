@@ -22,32 +22,34 @@
       <div id="errorBox" class="error-box" hidden></div>
       <div id="actions" class="action-row" hidden>
         <button id="retry" type="button">重新连接</button>
-        <button id="switchModeFromFail" class="secondary" type="button">切换服务器 / 模式</button>
+        <button id="switchModeFromFail" class="secondary" type="button">切换学习空间</button>
         <button id="logs" class="ghost" type="button">查看日志</button>
       </div>
-      <p id="statusNote" class="note">云端账号模式下，你的学习进度、画像与对话自动安全同步。</p>
+      <p id="statusNote" class="note">云端学习下，你的学习进度、画像与对话自动安全同步。</p>
     </section>
 
     <!-- 首次接入 / 模式切换视图（setup） -->
     <section id="setupView" hidden>
-      <h1>连接你的学习空间</h1>
-      <p class="sub">连接 Orikite 后可先浏览示例，使用 Google 或 Microsoft 登录即可开始学习。</p>
+      <h1>选择学习空间</h1>
+      <p class="sub">本机和云端分别保存课程与记录，切换空间不会自动上传本机资料。</p>
 
       <div class="setup-card">
         <div class="card-head">
-          <strong>云端账号模式</strong>
-          <span class="badge">跨端续学</span>
+          <strong>云端学习</strong>
+          <span class="badge">电脑和手机同步</span>
         </div>
+        <p class="field-hint">用原来的 Google 或 Microsoft 账号登录，接着网页版的进度学习。</p>
+        <details><summary>自定义服务器</summary>
         <label class="field-label" for="cloudUrlInput">云端服务器地址</label>
         <input id="cloudUrlInput" class="field-input" type="url" autocomplete="url" placeholder="https://edupilot.online">
-        <p class="field-hint">登录后可选择将个人 API Key 仅保存在本机，或加密保存到云端。</p>
+        </details>
         <div id="connectError" class="error-box" hidden></div>
-        <button id="connectCloudBtn" class="primary full" type="button">连接云端并注册 / 登录</button>
+        <button id="connectCloudBtn" class="primary full" type="button">打开云端学习空间</button>
       </div>
 
       <div class="divider"><span>或</span></div>
 
-      <button id="useLocalBtn" class="secondary full" type="button">使用本地单机模式（免登录，数据仅存本机）</button>
+      <button id="useLocalBtn" class="secondary full" type="button">继续在本机学习 · 免登录</button>
     </section>
     <a href="https://github.com/2092372408-pixel/Orikite/issues/new?template=bug_report.yml" target="_blank" rel="noreferrer">错误反馈 · GitHub ↗</a>
   </main>
