@@ -10,7 +10,7 @@
 </p>
 <p align="center"><a href="https://github.com/2092372408-pixel/Orikite/releases/latest">Get the desktop app</a> &nbsp;·&nbsp; <a href="https://edupilot.online/?lang=en">Try online</a> &nbsp;·&nbsp; <a href="https://edupilot.online/edupilot-en.mp4?v=3">48s demo</a> &nbsp;·&nbsp; <a href="https://edupilot.online/mobile/?lang=en">Mobile web</a> &nbsp;·&nbsp; <a href="https://github.com/2092372408-pixel/Orikite/issues/new?template=learning_feedback.yml">Feedback</a></p>
 
-[![Orikite desktop workspace and mobile lessons](docs/showcase/workspace-en.jpg)](https://edupilot.online/edupilot-en.mp4?v=3)
+[![Orikite on desktop and mobile, signed in to the same demo account and ready to resume the Python lesson on loops](docs/showcase/workspace-en.jpg)](https://edupilot.online/edupilot-en.mp4?v=3)
 
 <p align="center"><b>13 bilingual courses</b>　·　63 lessons　·　127 questions　·　Windows and macOS</p>
 
