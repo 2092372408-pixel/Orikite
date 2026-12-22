@@ -1,18 +1,60 @@
 <p align="right"><a href="README.md">English</a> · <strong>简体中文</strong></p>
 
-# Orikite 知鸢
+<p align="center">
+  <img src="public/logo-mark.png" width="76" alt="Orikite" />
+</p>
+<h1 align="center">Orikite 知鸢</h1>
+<p align="center">
+  <strong>把一份讲义变成一门课。</strong><br />
+  导入 PDF 或课件，按章节读，随时追问，做完练习就能看解析。
+</p>
+<p align="center"><a href="https://edupilot.online/?lang=zh">在线试学</a> &nbsp;·&nbsp; <a href="https://edupilot.online/edupilot-zh.mp4?v=3">48 秒演示</a> &nbsp;·&nbsp; <a href="https://github.com/2092372408-pixel/Orikite/releases/latest">下载桌面版</a> &nbsp;·&nbsp; <a href="https://edupilot.online/mobile/?lang=zh">手机网页版</a> &nbsp;·&nbsp; <a href="https://github.com/2092372408-pixel/Orikite/issues/new?template=learning_feedback.yml">反馈</a></p>
 
-**把讲义变成可以随时接着学的课程。** 在电脑上导入 PDF 或课件，按章节阅读、追问和练习。换到手机，接着上次的进度复习错题。
+## 一句话交给 Agent 部署
 
-**[打开网页版](https://edupilot.online/?lang=zh) · [手机网页版](https://edupilot.online/mobile/?lang=zh) · [看 48 秒演示](https://edupilot.online/edupilot-zh.mp4?v=3) · [下载 Windows / macOS](https://github.com/2092372408-pixel/Orikite/releases/latest) · [试学反馈](https://github.com/2092372408-pixel/Orikite/issues/new?template=learning_feedback.yml)**
+复制下面这句话，发给能操作本机终端的 Agent。无需提供 API 密钥。
 
-本仓库公开 Orikite 的学生端源码，包含网页、移动网页、桌面客户端和配套服务。教师端与公司内部部署配置不在公开范围内。
+```text
+请按 https://github.com/2092372408-pixel/Orikite 的手动安装说明，在本机下载并配置 Orikite，
+补齐依赖，保留已有数据和配置，先不接入 API 密钥，仅在 127.0.0.1 启动，
+验证首页和 /api/health 后打开网页，并告诉我如何启动和停止。
+```
 
-## 先试一节
+<details>
+<summary>手动安装与启停 · 从源码运行</summary>
 
-1. 点首页的课程卡片，读例题，再点「做随堂练习」。每题都能立即看解析。讲义和随堂题无需 API Key。
-2. 在「本次试学」查看结果，点答错的小节重新练习。访客记录只在本页保留，刷新后清空。使用 Microsoft 或 Google 登录后，新作答才会计入账号。
-3. 官网登录后，每个账号一次性获赠 1000 credits，可用于 Qwen3.7-Flash 图文答疑。每次可附一张照片或截图，图片不写入对话历史。每门课独立保存对话，支持归档、恢复或删除单条对话，保留学习进度。练习小助手和局部追问使用 OpenRouter 免费模型 Flint，不扣导师 credits，可随时清空。另可免费转换 5 门完整课程。对话与转换各有独立的全站预算，哪项用完就暂停哪项。使用个人密钥对话或转换课程，Orikite 不收费、不限转换门数，验证与调用可能产生服务商费用。
+需要 Git、Node.js 22 或更高版本和 Python 3。在新目录安装，已有副本请保留原有的 `.env` 和 `data/`。
+
+```sh
+git clone --depth 1 https://github.com/2092372408-pixel/Orikite.git
+cd Orikite
+npm ci --omit=dev --ignore-scripts
+```
+
+需要文档转换和本地向量检索时，在项目根目录创建名为 `.venv-upload` 的 Python 3.11 虚拟环境，激活后运行 `python -m pip install -r requirements-docker.txt`。首次检索可能需要下载模型。
+
+首次运行时，若项目根目录还没有 `.env`，将 `.env.example` 复制为 `.env`，密钥留空。随后在项目目录执行以下命令。
+
+```sh
+npm start
+```
+
+打开[本机首页](http://127.0.0.1:8787/)，确认[健康检查](http://127.0.0.1:8787/api/health)返回 `ok: true` 和 `authMode: "local"`。按 `Ctrl+C` 停止，之后用 `npm start` 重启。
+
+首次进入可点「跳过全部」，先做本地 Python 诊断练习。AI 讲解需要配置模型和密钥。本机模式将数据留在这台电脑上。官网账号的体验额度与跨设备同步仅适用于云端服务。
+
+</details>
+
+## 从第一节课开始
+
+| 读讲义 | 问导师 | 练习与复习 |
+| --- | --- | --- |
+| 从内置课程起步，或导入自己的 PDF 和课件。 | 对着一道题追问，切换讲解方式，每门课的对话独立保存。 | 做题后看解析，从答错的小节继续练习。 |
+
+**网页版试学** · 打开课程卡片，读例题，点「做随堂练习」。阅读与答题无需密钥。访客成绩刷新后清空，用 Google 或 Microsoft 登录后，新作答才会保存。
+
+<details>
+<summary>浏览课程表 · 13 门双语课程，63 节，127 道题</summary>
 
 | 内置课程 | 你会练什么 | 小节 / 题目 |
 | --- | --- | --- |
@@ -30,6 +72,8 @@
 
 > 想用自己的资料？在电脑上打开「我的课件 → 选择学习资料」，核对章节后点「创建并同步」。读完第一节，点「完成本节，继续」。在手机上打开「我的课件」，就能从第二节接着读。
 
+</details>
+
 <details>
 <summary>登录、跨端同步与对话技巧</summary>
 
@@ -39,6 +83,7 @@
 
 **在另一台设备继续。** 用同一登录平台和账号进入。一个邮箱只对应一个账号。请使用首次注册时的登录方式，平台不会按邮箱自动合并账号。
 
+- 在「历史对话」里可以归档、恢复或删除单条对话，学习进度会保留。
 - 在侧栏切换「课程大纲」和「历史对话」。编辑并重发自己的消息会创建分支，点击「原对话」即可返回。学习进度由同一课程的各分支共享。仅存本机的旧消息从编辑处开始新对话，附件不会随编辑重发。
 - Skill 库默认开启「自动选择 Skill」，根据提问匹配内置教学方式。可随时关闭，手动选择优先，自己导入的 Skill 需要手动启用。
 - 在「对话 → Skill」选择分步教学、换种讲法、追问论证、系统排错或写作修改。点「导入 Skill」可预览并保存 Markdown 或纯文本，点输入框上方的 × 停用。
@@ -48,7 +93,20 @@
 
 </details>
 
-## 按需接入 AI
+## 官网 AI 体验
+
+登录后可选择体验额度或个人密钥。保存密钥不会自动切换对话来源。
+
+| 功能 | 用量规则 |
+| --- | --- |
+| Qwen3.7-Flash 图文导师 | 每个账号一次性 **1,000 credits**，按用量扣除。每轮可附一张照片或截图，原图不写入历史。 |
+| AI 整理课程 | 另赠 **5 门**完整课程，按成功转换的课程计数，与小节数无关。 |
+| 练习小助手与局部追问 | 使用 OpenRouter 免费模型 Flint，不扣导师 credits，临时对话可清空。 |
+
+对话和转换各有全站预算，分别用完后暂停对应的赠送服务。用个人密钥对话和转换不扣平台额度，也没有 5 门限制。Orikite 不收费，服务商可能对验证和调用计费。
+
+<details>
+<summary>个人密钥、模型选择与存储方式</summary>
 
 体验期间，保存或删除个人密钥不会切换对话来源。使用个人密钥前请手动切换。课程转换可单独选择来源。
 
@@ -68,14 +126,14 @@
 
 保存前会发送一次简短的验证请求。若验证失败，请检查平台及地区、账号能否调用该模型、余额或额度是否足够。请勿在聊天或 GitHub Issue 中粘贴密钥。
 
-<details>
-<summary>查看本机和云端两种保存方式</summary>
-
 同一浏览器优先使用本机密钥。移除本机密钥后，如果账号保存了云端密钥，就会恢复使用它。验证与调用模型时，Orikite 服务器会处理密钥。要彻底撤销密钥，请在签发平台停用。
 
 </details>
 
 ## 资料与隐私
+
+<details>
+<summary>导入格式、文件大小与同步范围</summary>
 
 - **文件导入**支持 PDF、DOCX、PPTX、Markdown、TXT 和 JSON。每次最多 8 个文件，单个不超过 10 MiB，合计不超过 20 MiB。扫描件请先做文字识别。
 - **AI 整理章节**可选。选择后，各节标题和摘录将发送给所选模型服务商，用于划分章节并生成学习目标。体验转换成功才计 1 门，章数和小节数不影响计数。本机导入、阅读与同步不扣额度。
@@ -83,9 +141,16 @@
 - **创建并同步**会加密上传课程名、章节标题和提取的讲义。讲义可能包含原件的全部可提取文字。每个账号有 5 MiB 云课件空间，阅读需要联网登录。
 - **学习进度**在两种方式下都会同步。账号还会同步学习计划、练习记录和每段对话最近 10 条消息。更早的消息和笔记留在原设备。
 
+</details>
+
 [隐私政策](https://edupilot.online/privacy.html?lang=zh) · [服务条款](https://edupilot.online/terms.html?lang=zh) · [反馈问题](https://github.com/2092372408-pixel/Orikite/issues)
 
-## 技术实现
+## 项目与许可
+
+本仓库公开 Orikite 的学生端源码，包含网页、移动网页、桌面客户端和配套服务。教师端与公司内部部署配置不在公开范围内。
+
+<details>
+<summary>技术实现</summary>
 
 本页介绍网页版。桌面版还支持本地单机模式，资料保存在这台电脑上。如需跨设备学习，请在两台设备上使用同一个云端账号。
 
@@ -96,24 +161,14 @@
 | AI 辅导 | LangGraph 与文本 ReAct 循环、课程资料检索、按服务商适配的 Chat Completions 请求 |
 | 部署 | AWS EC2 和 Docker，管理端单独限制访问 |
 
-[参与贡献](CONTRIBUTING.md) · [安全说明](SECURITY.md) · [第三方声明](THIRD_PARTY_NOTICES.md)
+</details>
 
-### 从源码运行
-
-准备 Node.js 22 或更新版本和 Python 3。在项目根目录执行以下命令。
-
-```sh
-npm ci
-npm start
-```
-
-打开 [本地学习主页](http://127.0.0.1:8787/)，在首页点课程卡片。本地模式保存到当前电脑。详见[贡献指南](CONTRIBUTING.md)和[路线图](ROADMAP.md)。
-
-## 版权与引用
+[参与贡献](CONTRIBUTING.md) · [安全说明](SECURITY.md) · [第三方声明](THIRD_PARTY_NOTICES.md) · [路线图](ROADMAP.md)
 
 Copyright © 2026 Qiu Yanzihan。项目采用 [EduPilot Noncommercial Source License 1.0](LICENSE)，允许在许可证规定的条件下用于个人及非商业用途。再分发时请保留许可证和相关声明，并注明修改。第三方内容遵循各自许可。
 
-引用网页版时可使用以下格式。
+<details>
+<summary>引用 Orikite</summary>
 
 > Qiu, Y. (2026). *Orikite* [Web 应用]. https://edupilot.online/
 
@@ -128,3 +183,5 @@ Copyright © 2026 Qiu Yanzihan。项目采用 [EduPilot Noncommercial Source Lic
 ```
 
 如需复现实验，请注明访问日期或所用的具体提交版本。
+
+</details>
