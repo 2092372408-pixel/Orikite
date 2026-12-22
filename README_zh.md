@@ -1,57 +1,61 @@
 <p align="right"><a href="README.md">English</a> · <strong>简体中文</strong></p>
 
 <p align="center">
-  <img src="public/logo-mark.png" width="76" alt="Orikite" />
+  <img src="public/logo-mark.png" alt="Orikite" width="70" />
 </p>
 <h1 align="center">Orikite 知鸢</h1>
 <p align="center">
-  <strong>把一份讲义变成一门课。</strong><br />
-  导入 PDF 或课件，按章节读，随时追问，做完练习就能看解析。
+  <strong>把讲义变成一门能读、能问、能练的课。</strong><br />
+  从课件原文出发，用自己的话回答，再用一道新题检验理解。
 </p>
-<p align="center"><a href="https://edupilot.online/?lang=zh">在线试学</a> &nbsp;·&nbsp; <a href="https://edupilot.online/edupilot-zh.mp4?v=3">48 秒演示</a> &nbsp;·&nbsp; <a href="https://github.com/2092372408-pixel/Orikite/releases/latest">下载桌面版</a> &nbsp;·&nbsp; <a href="https://edupilot.online/mobile/?lang=zh">手机网页版</a> &nbsp;·&nbsp; <a href="https://github.com/2092372408-pixel/Orikite/issues/new?template=learning_feedback.yml">反馈</a></p>
+<p align="center"><a href="https://github.com/2092372408-pixel/Orikite/releases/latest">下载桌面版</a> &nbsp;·&nbsp; <a href="https://edupilot.online/?lang=zh">在线试学</a> &nbsp;·&nbsp; <a href="https://edupilot.online/edupilot-zh.mp4?v=3">48 秒演示</a> &nbsp;·&nbsp; <a href="https://edupilot.online/mobile/?lang=zh">手机网页版</a> &nbsp;·&nbsp; <a href="https://github.com/2092372408-pixel/Orikite/issues/new?template=learning_feedback.yml">反馈</a></p>
 
-## 一句话交给 Agent 部署
+[![Orikite 的 Electron 学习主页与手机试学界面](docs/showcase/workspace-zh.jpg)](https://edupilot.online/edupilot-zh.mp4?v=3)
 
-复制下面这句话，发给能操作本机终端的 Agent。无需提供 API 密钥。
+<p align="center"><b>13 门双语课程</b>　·　63 节讲义　·　127 道练习　·　Windows 与 macOS 桌面应用</p>
+
+## 下载桌面版
+
+打开 Orikite 就能开始学习。安装包自带 Electron、Python 和文档解析工具，首次使用可以直接读课、做题，无需终端、账号或密钥。
+
+**[Windows x64](https://github.com/2092372408-pixel/Orikite/releases/download/v2.6.0/Orikite-2.6.0-Windows-x64-Setup.exe)**　 ·　 **[Mac · Apple Silicon](https://github.com/2092372408-pixel/Orikite/releases/download/v2.6.0/Orikite-2.6.0-macOS-arm64.dmg)**　 ·　 **[Mac · Intel](https://github.com/2092372408-pixel/Orikite/releases/download/v2.6.0/Orikite-2.6.0-macOS-x64.dmg)**
+
+Windows 双击安装程序，Mac 打开磁盘映像，将应用拖到「应用程序」。升级前请完全退出并备份旧数据。安装包未签名，macOS 未公证，请核对[SHA256SUMS.txt](https://github.com/2092372408-pixel/Orikite/releases/download/v2.6.0/SHA256SUMS.txt)。
+
+### 让 Agent 帮你安装
+
+复制给能操作这台电脑的 Agent。
 
 ```text
-请按 https://github.com/2092372408-pixel/Orikite 的手动安装说明，在本机下载并配置 Orikite，
-补齐依赖，保留已有数据和配置，先不接入 API 密钥，仅在 127.0.0.1 启动，
-验证首页和 /api/health 后打开网页，并告诉我如何启动和停止。
+请从 https://github.com/2092372408-pixel/Orikite/releases/latest
+为本机选择匹配系统和芯片的 Orikite 桌面安装包，核对 SHA256SUMS.txt 后安装并打开
+Electron 应用，保留已有课程和设置，不启动网页版，不索取密钥，
+确认能打开一节内置课后告诉我如何再次启动和退出。
 ```
 
-<details>
-<summary>手动安装与启停 · 从源码运行</summary>
+**[桌面使用指南](docs/桌面启动与退出说明.md) · [备份与升级](docs/安装与数据位置指南.md) · [版本说明](docs/releases/v2.6.0.md)**
 
-需要 Git、Node.js 22 或更高版本和 Python 3。在新目录安装，已有副本请保留原有的 `.env` 和 `data/`。
+## 选择学习空间
 
-```sh
-git clone --depth 1 https://github.com/2092372408-pixel/Orikite.git
-cd Orikite
-npm ci --omit=dev --ignore-scripts
-```
-
-需要文档转换和本地向量检索时，在项目根目录创建名为 `.venv-upload` 的 Python 3.11 虚拟环境，激活后运行 `python -m pip install -r requirements-docker.txt`。首次检索可能需要下载模型。
-
-首次运行时，若项目根目录还没有 `.env`，将 `.env.example` 复制为 `.env`，密钥留空。随后在项目目录执行以下命令。
-
-```sh
-npm start
-```
-
-打开[本机首页](http://127.0.0.1:8787/)，确认[健康检查](http://127.0.0.1:8787/api/health)返回 `ok: true` 和 `authMode: "local"`。按 `Ctrl+C` 停止，之后用 `npm start` 重启。
-
-首次进入可点「跳过全部」，先做本地 Python 诊断练习。AI 讲解需要配置模型和密钥。本机模式将数据留在这台电脑上。官网账号的体验额度与跨设备同步仅适用于云端服务。
-
-</details>
-
-## 从第一节课开始
-
-| 读讲义 | 问导师 | 练习与复习 |
+| 你想做的事 | 桌面 · 本机 | 桌面 · 云端 / 网页 |
 | --- | --- | --- |
-| 从内置课程起步，或导入自己的 PDF 和课件。 | 对着一道题追问，切换讲解方式，每门课的对话独立保存。 | 做题后看解析，从答错的小节继续练习。 |
+| 阅读内置课、随堂答题、查看解析 | 打开即用 | 可免登录试学 |
+| 导入课件、按章节阅读、回忆自测 | 课件和进度保存在本机 | 登录后可选本机保存或加密同步 |
+| AI 答疑、Skill、章节整理 | 接入个人密钥 | 登录后用体验额度或个人密钥 |
+| 查看知识图谱和学习报告 | 本机记录 | 账号记录 |
+| 运行 Python，订正后再做一道变式 | 自带运行环境 | 提供选择题和代码阅读，不执行用户代码 |
 
-**网页版试学** · 打开课程卡片，读例题，点「做随堂练习」。阅读与答题无需密钥。访客成绩刷新后清空，用 Google 或 Microsoft 登录后，新作答才会保存。
+点击左下角的「登录云同步」，或从托盘和应用菜单选择 **切换云端 / 本地模式…**。想在手机接着学，请在云端空间用同一账号登录。切换不会自动合并两边的数据。
+
+## 从一页课件开始
+
+![用数据结构讲义学习栈的特点，按章节切换并翻卡自测](docs/showcase/reader-zh.jpg)
+
+打开 **我的课件 → 选择学习资料**，导入 PDF、DOCX、PPTX、Markdown、TXT 或 JSON。核对目录后，在桌面单机模式点「创建本机课程」，在云端可选「创建并同步」。
+
+比如学到「栈」，先试着解释为什么最后放下的盘子最先拿走。遇到卡点，可以把本节摘录带入对话，让导师换个例子。切换到「队列」时，想一想先来先服务的规则改变了什么。
+
+在 **Skill** 菜单里选分步教学、追问论证或系统排错，也可以导入自己的 Markdown 教学指令。编辑问题会创建新分支，原对话可以随时返回。
 
 <details>
 <summary>浏览课程表 · 13 门双语课程，63 节，127 道题</summary>
@@ -68,30 +72,21 @@ npm start
 | 生物学 | 追踪碳进入植物、能量沿食物链传递的过程 | 6 / 12 |
 | 社会调查方法 | 识别抽样偏差，改写诱导性问题，核对回复率 | 6 / 12 |
 
-网页版提供 13 门中英双语课程，共 63 节、127 道题。新增编程课提供代码阅读、判分和解析，在线运行环境保持不变。课程封面按课程保存在本机。v2.5.1 安装包尚未包含这些更新。
-
-> 想用自己的资料？在电脑上打开「我的课件 → 选择学习资料」，核对章节后点「创建并同步」。读完第一节，点「完成本节，继续」。在手机上打开「我的课件」，就能从第二节接着读。
-
 </details>
 
-<details>
-<summary>登录、跨端同步与对话技巧</summary>
+## 核心架构
 
-访问 **[edupilot.online](https://edupilot.online/?lang=zh)**。请继续使用原来的登录方式访问课程和进度。
+![桌面与网页共享章节和练习，课程对话连接资料检索、模型服务和学习规则](docs/showcase/architecture-zh.png)
 
-**选择是否开启 AI。** 可以跳过配置，先体验课程。要用 AI 时，选择服务商和模型，再选「仅保存在本机」或「加密保存到云端」，粘贴密钥并验证。使用引导可以跳过，也能从账号菜单重新打开。
+| 设计 | 为什么这样做 |
+| --- | --- |
+| [课程内混合检索](server/kb/search.js) | 对已建索引的教材，BM25 查找术语，向量检索补充语义相近的段落。按排名合并结果，检索范围限定在当前课程。 |
+| [对话编排](server/graph/agent.js) 与 [历史分支](public/device-history.js) | LangGraph 或 ReAct 组织模型与工具调用。对话按课程分开，同一门课的不同解题思路共享进度。 |
+| [诊断练习](server/agent/learning-lab.js) 与 [Python 判分](server/coding/judge.py) | 本机实际执行代码，找出失败输入，对照预期与实际输出。订正后再给一题变式，独立完成和接受过提示的记录分开。 |
+| [知识图谱](server/knowledge/graph.py) | 将课程知识点与学习记录联系起来。沿建议路线找下一步，或切换完整图谱、环形和列表查看关联。 |
+| [桌面运行环境](desktop/app/main.cjs) | Electron 管理本机服务，应用窗口与后台通过专用令牌通信。没有模型密钥时，仍能读课和做 Python 诊断。 |
 
-**在另一台设备继续。** 用同一登录平台和账号进入。一个邮箱只对应一个账号。请使用首次注册时的登录方式，平台不会按邮箱自动合并账号。
-
-- 在「历史对话」里可以归档、恢复或删除单条对话，学习进度会保留。
-- 在侧栏切换「课程大纲」和「历史对话」。编辑并重发自己的消息会创建分支，点击「原对话」即可返回。学习进度由同一课程的各分支共享。仅存本机的旧消息从编辑处开始新对话，附件不会随编辑重发。
-- Skill 库默认开启「自动选择 Skill」，根据提问匹配内置教学方式。可随时关闭，手动选择优先，自己导入的 Skill 需要手动启用。
-- 在「对话 → Skill」选择分步教学、换种讲法、追问论证、系统排错或写作修改。点「导入 Skill」可预览并保存 Markdown 或纯文本，点输入框上方的 × 停用。
-- 自定义指令按账号留在当前设备，启用后随问题发送给所选模型。Skill 只使用文本指令，暂停联网和工具调用。课程库中的延伸阅读在原站打开，外站进度独立保存。
-
-[手机网页版](https://edupilot.online/mobile/?lang=zh) · [桌面安装与升级](docs/桌面启动与退出说明.md)
-
-</details>
+本机诊断目前覆盖 Python 入门的条件分支、循环边界和函数返回值。其他编程课提供阅读示例、判分题和解析。
 
 ## 官网 AI 体验
 
@@ -130,10 +125,29 @@ npm start
 
 </details>
 
+<details>
+<summary>登录、跨端同步与对话技巧</summary>
+
+访问 **[edupilot.online](https://edupilot.online/?lang=zh)**。请继续使用原来的登录方式访问课程和进度。
+
+**选择是否开启 AI。** 可以跳过配置，先体验课程。要用 AI 时，选择服务商和模型，再选「仅保存在本机」或「加密保存到云端」，粘贴密钥并验证。使用引导可以跳过，也能从账号菜单重新打开。
+
+**在另一台设备继续。** 用同一登录平台和账号进入。一个邮箱只对应一个账号。请使用首次注册时的登录方式，平台不会按邮箱自动合并账号。
+
+- 在「历史对话」里可以归档、恢复或删除单条对话，学习进度会保留。
+- 在侧栏切换「课程大纲」和「历史对话」。编辑并重发自己的消息会创建分支，点击「原对话」即可返回。学习进度由同一课程的各分支共享。仅存本机的旧消息从编辑处开始新对话，附件不会随编辑重发。
+- Skill 库默认开启「自动选择 Skill」，根据提问匹配内置教学方式。可随时关闭，手动选择优先，自己导入的 Skill 需要手动启用。
+- 在「对话 → Skill」选择分步教学、换种讲法、追问论证、系统排错或写作修改。点「导入 Skill」可预览并保存 Markdown 或纯文本，点输入框上方的 × 停用。
+- 自定义指令按账号留在当前设备，启用后随问题发送给所选模型。Skill 只使用文本指令，暂停联网和工具调用。课程库中的延伸阅读在原站打开，外站进度独立保存。
+
+[手机网页版](https://edupilot.online/mobile/?lang=zh) · [桌面安装与升级](docs/桌面启动与退出说明.md)
+
+</details>
+
 ## 资料与隐私
 
 <details>
-<summary>导入格式、文件大小与同步范围</summary>
+<summary>网页版与桌面云端空间的导入和同步范围</summary>
 
 - **文件导入**支持 PDF、DOCX、PPTX、Markdown、TXT 和 JSON。每次最多 8 个文件，单个不超过 10 MiB，合计不超过 20 MiB。扫描件请先做文字识别。
 - **AI 整理章节**可选。选择后，各节标题和摘录将发送给所选模型服务商，用于划分章节并生成学习目标。体验转换成功才计 1 门，章数和小节数不影响计数。本机导入、阅读与同步不扣额度。
@@ -148,20 +162,6 @@ npm start
 ## 项目与许可
 
 本仓库公开 Orikite 的学生端源码，包含网页、移动网页、桌面客户端和配套服务。教师端与公司内部部署配置不在公开范围内。
-
-<details>
-<summary>技术实现</summary>
-
-本页介绍网页版。桌面版还支持本地单机模式，资料保存在这台电脑上。如需跨设备学习，请在两台设备上使用同一个云端账号。
-
-| 层次 | 实现 |
-| --- | --- |
-| 浏览器 | 电脑与手机分别布局，JavaScript、本地文档解析、IndexedDB 和 Web Crypto |
-| 服务端 | Node.js、SQLite、按账号隔离的存储，以及 Google 和 Microsoft 身份认证 |
-| AI 辅导 | LangGraph 与文本 ReAct 循环、课程资料检索、按服务商适配的 Chat Completions 请求 |
-| 部署 | AWS EC2 和 Docker，管理端单独限制访问 |
-
-</details>
 
 [参与贡献](CONTRIBUTING.md) · [安全说明](SECURITY.md) · [第三方声明](THIRD_PARTY_NOTICES.md) · [路线图](ROADMAP.md)
 

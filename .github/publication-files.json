@@ -52,7 +52,13 @@
     "tools/check-storage-location.cjs",
     "tools/evaluate-memory.cjs",
     "docs/releases/v2.5.1.md",
-    "docs/releases/v2.6.0.md"
+    "docs/releases/v2.6.0.md",
+    "docs/showcase/architecture-en.png",
+    "docs/showcase/architecture-zh.png",
+    "docs/showcase/reader-en.jpg",
+    "docs/showcase/reader-zh.jpg",
+    "docs/showcase/workspace-en.jpg",
+    "docs/showcase/workspace-zh.jpg"
   ],
   "directories": [
     "server/",
