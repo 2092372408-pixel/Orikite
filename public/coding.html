@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <script src="ui-en.js"></script>
+  <script src="i18n.js"></script>
+  <script src="settings.js"></script>
+  <script src="/app-navigation.js?v=2" defer></script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title data-ui="Orikite · 单元做题区">Orikite · 单元做题区</title>
+<link rel="stylesheet" href="/style.css?v=49" />
+<style>
+/* 做题区专用样式（coding.html） */
+.coding-main { height: calc(100vh - 60px); }
+.coding-side { flex: 0 0 220px; }
+.coding-panel { display: flex; flex-direction: column; min-width: 0; background: var(--bg); }
+.coding-body { flex: 1; overflow-y: auto; padding: 24px clamp(18px, 4vw, 48px) 48px; display: flex; flex-direction: column; gap: 14px; max-width: 920px; width: 100%; margin: 0 auto; }
+.problem-card { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 18px 20px; }
+.problem-card h3 { margin: 0 0 8px; font-size: 15.5px; font-weight: 600; color: var(--text); }
+.problem-card p { margin: 0; color: var(--text-2); line-height: 1.7; font-size: var(--ui-font-size); }
+.problem-example {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 4px;
+  padding: 10px 12px; margin-top: 10px; font-size: 13px; white-space: pre-wrap;
+}
+.code-editor {
+  width: 100%; min-height: 240px; resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace; font-size: 14px; line-height: 1.65;
+  padding: 14px 16px; border: 1px solid var(--border-strong, #d3d6ce); border-radius: 4px;
+  background: var(--panel); color: var(--text-1); tab-size: 2;
+  transition: border-color .12s;
+}
+.code-editor:focus { outline: none; border-color: var(--primary); }
+.coding-actions { display: flex; align-items: center; gap: 8px; }
+.coding-actions .btn-primary { min-height: 34px; padding: 7px 16px; border-radius: 4px; font-weight: 550; }
+.run-status { font-size: var(--note-font-size); color: var(--text-2); }
+.run-output { background: #1c201d; border-radius: 4px; padding: 14px 16px; }
+.run-label { font-size: var(--note-font-size); color: #a7b4aa; margin-bottom: 6px; }
+.stdout { color: #eef2ee; font-size: 13px; white-space: pre-wrap; margin: 0; }
+.stderr { color: #fca5a5; font-size: 13px; white-space: pre-wrap; margin: 0; }
+.run-meta { font-size: var(--note-font-size); color: #a7b4aa; margin-top: 6px; }
+/* 判分结果 */
+.grade-result {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+  padding: 16px 18px; animation: fadeIn .25s ease;
+}
+.grade-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.grade-score {
+  width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 600;
+}
+.grade-pass { background: var(--primary-light); color: var(--primary); }
+.grade-fail { background: #fcebeb; color: #a32d2d; }
+.grade-title { font-size: 14.5px; font-weight: 580; }
+.grade-cases { margin: 8px 0; display: flex; flex-direction: column; gap: 5px; }
+.grade-case { font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+.grade-comment { font-size: 13px; color: var(--text-1); line-height: 1.7; margin: 8px 0; }
+.grade-hints { margin: 4px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--text-2); }
+.grade-hints li { margin: 3px 0; }
+/* 悬浮窗（做题助手） */
+.float-fab {
+  position: fixed; right: 24px; bottom: 24px; z-index: 60;
+  width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(47, 69, 56, 0.14); cursor: pointer;
+  background: var(--primary); color: #fff; display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(24, 34, 26, .16); transition: transform .15s, background .15s;
+}
+.float-fab:hover { transform: translateY(-1px); background: var(--primary-dark); }
+.float-window {
+  position: fixed; right: 24px; bottom: 82px; z-index: 60;
+  width: 360px; height: 480px; max-height: 70vh;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(24, 34, 26, .12);
+  display: flex; flex-direction: column; overflow: hidden;
+  animation: fadeIn .2s ease;
+}
+.float-window.hidden { display: none; }
+.float-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+  font-size: 13.5px; font-weight: 580; background: var(--panel);
+}
+.float-head button { border: none; background: none; font-size: 16px; cursor: pointer; color: var(--text-2); }
+.float-head #floatClear { margin-left:auto; margin-right:6px; font-size:12px; background:transparent; flex-shrink:0; border-radius:6px; }
+.float-msgs { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.float-msg {
+  max-width: 88%; padding: 8px 12px; border-radius: 12px;
+  font-size: var(--chat-font-size); line-height: 1.65; word-break: break-word;
+}
+.float-msg.user { align-self: flex-end; background: #ecefe9; color: var(--text); }
+.float-msg.bot { align-self: flex-start; background: var(--panel); border: 1px solid var(--border); }
+.float-msg.bot.typing { color: var(--text-2); }
+.float-input-bar { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border); }
+.float-input-bar input {
+  flex: 1; border: 1px solid var(--border); border-radius: 9px;
+  padding: 8px 11px; font-size: 13px; outline: none;
+}
+.float-input-bar input:focus { border-color: var(--primary); }
+.float-input-bar button {
+  background: var(--primary); color: #fff; border: none; border-radius: 9px;
+  padding: 8px 14px; cursor: pointer; font-size: 13px; font-weight: 500;
+}
+.float-input-bar button:disabled { opacity: .5; cursor: not-allowed; }
+body.app-embedded .coding-panel .chat-head { display: none; }
+</style>
+  <link rel="stylesheet" href="/learning-library.css">
+  <script src="/feedback.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo"><img src="/logo-mark.png" alt="Orikite" width="42" height="42" /></div>
+      <div>
+        <h1>Orikite</h1>
+        <p class="sub" data-ui="单元做题区 · 编程实践">单元做题区 · 编程实践</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <a href="/" class="btn-ghost" data-ui="↩ 返回对话">↩ 返回对话</a>
+    </div>
+  </header>
+
+  <div class="main coding-main">
+    <!-- 左侧：单元导航 -->
+    <aside class="sidebar coding-side">
+      <div class="side-head">
+        <h2 id="courseTitle" data-ui="课程">课程</h2>
+      </div>
+      <div class="chapter-list" id="unitList"></div>
+      <div class="side-foot">
+        <p data-ui="每个知识点对应一个单元练习">每个知识点对应一个单元练习</p>
+      </div>
+    </aside>
+
+    <!-- 右侧：做题区 -->
+    <main class="chat-panel coding-panel">
+      <div class="chat-head">
+        <div class="now-learning">
+          <span class="dot"></span>
+          <span id="unitLabel" data-ui="选择一个单元开始练习">选择一个单元开始练习</span>
+        </div>
+        <a href="/choice.html" class="btn-ghost" data-ui="去选择题">去选择题</a>
+      </div>
+
+      <div class="coding-body">
+        <!-- 题目卡 -->
+        <div class="problem-card">
+          <h3 id="problemTitle">—</h3>
+          <p id="problemDesc" data-ui="请从左侧选择一个单元">请从左侧选择一个单元</p>
+          <pre class="problem-example hidden" id="problemExample"></pre>
+        </div>
+
+          <!-- 代码编辑器 -->
+          <textarea id="codeEditor" class="code-editor" spellcheck="false" placeholder="在这里编写代码…" data-ui-placeholder="在这里编写代码…"></textarea>
+
+          <!-- 操作区（支持 Python / JavaScript / TypeScript / C / C++ / Java / Go） -->
+          <div class="coding-actions">
+            <select id="langSelect" class="llm-input" style="width:auto;min-width:146px;height:34px;padding:4px 10px;font-size:12.5px;" aria-label="选择编程语言">
+              <option value="python">Python 3</option>
+              <option value="javascript">JavaScript (Node.js)</option>
+              <option value="typescript">TypeScript</option>
+              <option value="c">C (GCC)</option>
+              <option value="cpp">C++ (G++)</option>
+              <option value="java">Java</option>
+              <option value="go">Go</option>
+            </select>
+            <button id="runBtn" class="btn-primary" data-ui="运行">运行</button>
+            <button id="submitBtn" class="btn-primary" disabled data-ui="提交判分">提交判分</button>
+            <span id="runStatus" class="run-status"></span>
+          </div>
+
+          <!-- 运行结果 -->
+          <div class="run-output hidden" id="runOutput">
+            <div class="run-label" data-ui="运行输出">运行输出</div>
+            <pre class="stdout hidden" id="stdoutBox"></pre>
+            <pre class="stderr hidden" id="stderrBox"></pre>
+            <div class="run-meta" id="runMeta"></div>
+          </div>
+
+          <!-- 判分结果 -->
+          <div class="grade-result hidden" id="gradeResult"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- 做题助手悬浮窗（P3：对接智能体，带做题上下文） -->
+<button class="float-fab" id="floatFab" type="button" aria-label="问做题助手" data-ui-aria-label="问做题助手" title="问做题助手" data-ui-title="问做题助手"><svg class="icon" aria-hidden="true"><use href="/icons.svg#chat"></use></svg></button>
+<div class="float-window hidden" id="floatWindow">
+  <div class="float-head">
+    <span id="floatTitle" data-ui="做题助手">做题助手</span>
+    <button type="button" id="floatClear" data-ui="清空">清空</button>
+    <button id="floatClose" title="关闭" data-ui-title="关闭">✕</button>
+  </div>
+  <div class="float-msgs" id="floatMsgs"></div>
+  <div class="float-input-bar">
+    <input id="floatInput" placeholder="问概念 / 问代码哪里错 / 怎么改…" autocomplete="off" data-ui-placeholder="问概念 / 问代码哪里错 / 怎么改…">
+    <button id="floatSendBtn" data-ui="发送">发送</button>
+  </div>
+</div>
+
+<script src="/markdown.js?v=43"></script>
+<script src="/practice-helper.js?v=255" data-exercise></script>
+<script>
+/* ============ 单元做题区 · 逻辑 ============ */
+/* 课程跟随：从主界面跳转带 ?course=；做题题库仅内置课程提供（素材课显示引导空态） */
+const _uid = localStorage.getItem('eduowl_uid') || ('demo-' + Date.now());
+const _practiceCourse = new URLSearchParams(location.search).get('course') || 'python-intro';
+localStorage.setItem('eduowl_uid', _uid);
+const SESSION_ID = _uid + '@' + _practiceCourse;
+let courseData = null;
+let currentKp = null;
+let currentProblem = null;
+let practiceRevision = 0;
+let gradingRequest = 0;
+
+const $ = (id) => document.getElementById(id);
+
+/** 轻量转义（页面无 escapeHtml 工具） */
+function escapeHtmlSafe(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/** 无题库场景：整页引导（素材课 / 课程加载失败） */
+function showPracticeEmpty(html) {
+  const body = document.querySelector('.coding-body');
+  if (body) body.innerHTML = '<div style="max-width:520px;margin:56px auto;text-align:center;color:var(--text-2);font-size:14px;line-height:2;padding:0 18px;">' + html + '</div>';
+  const t = $('courseTitle');
+  if (t) t.textContent = (courseData && courseData.title) || ui("做题区");
+}
+
+let guestMode = false;
+let guestCatalog = null;
+
+async function loadCourse() {
+  const res = await eduFetch('/api/course?sessionId=' + encodeURIComponent(SESSION_ID));
+  let d = res.ok ? await res.json() : null;
+  if (res.status === 401) {
+    const gRes = await eduFetch('/api/guest/catalog?lang=' + (window.eduLanguage?.() || 'zh'));
+    if (gRes.ok) {
+      guestCatalog = await gRes.json();
+      guestMode = true;
+      d = { course: guestCatalog.course, dynamic: false };
+    }
+  }
+  if (!d || !d.course) {
+    showPracticeEmpty(ui("⚠️ 课程加载失败：") + escapeHtmlSafe((d && d.error) || ui("服务异常，请刷新重试")));
+    return;
+  }
+  practiceHelper = !!d.practiceHelper;
+  courseData = d.course;
+  if (d.dynamic) {
+    // 素材课程：无内置题库 → 引导回主界面学习，不渲染 Python 单元
+    showPracticeEmpty(
+      ui("💻 当前是素材课程《<b>") + escapeHtmlSafe(courseData.title) + ui("</b>》。<br>") +
+      ui("素材课程没有内置配套编程题——代码实践仅内置《Python 编程入门》提供。<br><br>") +
+      ui("<a href=\"/\" style=\"color:var(--primary)\">↩ 回到主界面，用对话学这份素材</a>"));
+    return;
+  }
+  $('courseTitle').textContent = courseData.title;
+  const list = $('unitList');
+  courseData.chapters.forEach((ch) => {
+    const sec = document.createElement('div');
+    sec.className = 'chapter';
+    const t = document.createElement('div');
+    t.className = 'chapter-title';
+    t.textContent = ch.title;
+    sec.appendChild(t);
+    ch.knowledgePoints.forEach((kp) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'kp-item';
+      item.dataset.kpId = kp.id;
+      item.innerHTML = ui("<span class=\"kp-phase\">练</span><span class=\"kp-name\">") + escapeHtml(kp.title) + '</span>';
+      item.addEventListener('click', () => selectUnit(kp));
+      sec.appendChild(item);
+    });
+    list.appendChild(sec);
+  });
+  const firstKp = courseData.chapters?.[0]?.knowledgePoints?.[0];
+  if (firstKp && !currentKp) await selectUnit(firstKp);
+}
+
+async function selectUnit(kp) {
+  practiceRevision++;
+  currentKp = kp;
+  document.querySelectorAll('.kp-item').forEach((el) => el.classList.toggle('active', el.dataset.kpId === kp.id));
+  $('unitLabel').textContent = ui("当前单元：") + kp.title;
+  // 加载该单元编程题（P2）
+  const d = guestMode
+    ? { problems: guestCatalog?.codingProblems?.[kp.id] || [] }
+    : await (await eduFetch('/api/coding/problems?kpId=' + kp.id)).json();
+  const probs = d.problems || [];
+  if (probs.length) {
+    currentProblem = probs[0];
+    $('problemTitle').textContent = currentProblem.title + ui("（") + currentProblem.difficulty + ui("）");
+    $('problemDesc').textContent = currentProblem.description;
+    $('problemExample').textContent = ui("测试要求：\n") + currentProblem.testCases.map((t, i) => (i + 1) + '. ' + t.desc).join('\n');
+    $('problemExample').classList.remove('hidden');
+    $('codeEditor').value = currentProblem.starterCode;
+    $('submitBtn').disabled = false;
+  } else {
+    currentProblem = null;
+    $('problemTitle').textContent = kp.title + ui(" · 自由练习");
+    $('problemDesc').textContent = ui("本单元暂未配置题目，可在下方自由编写 Python 代码练习运行。");
+    $('problemExample').classList.add('hidden');
+    $('codeEditor').value = ui("# 自由练习：") + kp.title + ui("\nprint(\"你好，Python\")");
+    $('submitBtn').disabled = true;
+  }
+  resetOutput();
+  $('gradeResult').classList.add('hidden');
+  problemSubmitted = false; // 切换单元/题目后重置提交状态
+  floatSyncTitle();         // 悬浮窗标题同步当前题目
+}
+
+function resetOutput() {
+  $('runOutput').classList.add('hidden');
+  $('stdoutBox').classList.add('hidden');
+  $('stderrBox').classList.add('hidden');
+  $('runMeta').textContent = '';
+  $('runStatus').textContent = '';
+}
+
+const LANG_TEMPLATES = {
+  python: '# 在这里编写 Python 代码\nprint("Hello, Orikite")',
+  javascript: '// JavaScript (Node.js)\nconst nums = [1, 2, 3, 4];\nconsole.log(nums.map(x => x * x));',
+  typescript: '// TypeScript\nfunction add(a: number, b: number): number {\n  return a + b;\n}\nconsole.log(add(20, 22));',
+  c: '#include <stdio.h>\nint main(void) {\n    printf("Hello, C\\n");\n    return 0;\n}\n',
+  cpp: '#include <iostream>\nint main() {\n    std::cout << "Hello, C++" << std::endl;\n    return 0;\n}\n',
+  java: 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, Java");\n    }\n}\n',
+  go: 'package main\nimport "fmt"\nfunc main() {\n    fmt.Println("Hello, Go")\n}\n',
+};
+let currentLang = 'python';
+
+async function loadSupportedLanguages() {
+  const sel = $('langSelect');
+  if (!sel) return;
+  try {
+    const res = await eduFetch('/api/run/languages');
+    const data = await res.json();
+    if (data.ok && Array.isArray(data.languages)) {
+      sel.replaceChildren();
+      for (const item of data.languages) {
+        const opt = document.createElement('option');
+        opt.value = item.id;
+        opt.textContent = item.available ? item.label : `${item.label}（未装编译器）`;
+        sel.appendChild(opt);
+      }
+      sel.value = currentLang;
+    }
+  } catch (_) {}
+}
+
+$('langSelect')?.addEventListener('change', () => {
+  const prev = currentLang;
+  currentLang = $('langSelect').value || 'python';
+  const curVal = ($('codeEditor').value || '').trim();
+  const isDefaultPrev = !curVal || curVal === (LANG_TEMPLATES[prev] || '').trim();
+  if (currentLang === 'python' && currentProblem) {
+    if (isDefaultPrev) $('codeEditor').value = currentProblem.starterCode || LANG_TEMPLATES.python;
+    $('submitBtn').disabled = false;
+    $('runStatus').textContent = '';
+  } else {
+    if (isDefaultPrev || prev === 'python') $('codeEditor').value = LANG_TEMPLATES[currentLang] || '';
+    $('submitBtn').disabled = true;
+    $('runStatus').textContent = currentLang === 'python' ? '' : ui('已切换多语言练习模式（支持直接运行，判分仅支持 Python 课程题）');
+  }
+  resetOutput();
+});
+
+async function runCode() {
+  if (guestMode) {
+    $('runOutput').classList.remove('hidden');
+    $('stdoutBox').classList.add('hidden');
+    $('stderrBox').innerHTML = `${escapeHtmlSafe(ui("当前处于免登录体验模式，云端代码沙箱运行需登录后使用。"))} <a href="/login.html" style="color:var(--primary);text-decoration:underline;">${escapeHtmlSafe(ui("前往登录"))}</a>`;
+    $('stderrBox').classList.remove('hidden');
+    $('runStatus').textContent = ui("需登录");
+    return;
+  }
+  const code = $('codeEditor').value;
+  if (!code.trim()) { $('runStatus').textContent = ui("代码不能为空"); return; }
+  $('runStatus').textContent = ui("正在运行…");
+  const out = $('runOutput');
+  out.classList.remove('hidden');
+  const stdoutBox = $('stdoutBox');
+  const stderrBox = $('stderrBox');
+  const meta = $('runMeta');
+  stdoutBox.classList.add('hidden');
+  stderrBox.classList.add('hidden');
+  meta.textContent = '';
+  try {
+    const res = await eduFetch('/api/run/code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ language: currentLang, code }),
+    });
+    const r = await res.json();
+    if (r.unavailable) {
+      stderrBox.textContent = r.error || ui("当前环境缺少对应语言编译器");
+      stderrBox.classList.remove('hidden');
+      meta.textContent = 'unavailable';
+    } else if (r.rejected) {
+      stderrBox.textContent = (r.error || ui("代码被沙箱拦截"));
+      stderrBox.classList.remove('hidden');
+      meta.textContent = ui("安全拦截");
+    } else if (r.timeout) {
+      stderrBox.textContent = (r.error || ui("运行超时（5 秒）"));
+      stderrBox.classList.remove('hidden');
+      meta.textContent = 'timeout';
+    } else if ((r.stderr || '').trim()) {
+      stderrBox.textContent = r.stderr;
+      stderrBox.classList.remove('hidden');
+      meta.textContent = `${currentLang} · exit=${r.exitCode}`;
+    } else {
+      stdoutBox.textContent = r.stdout || ui("（无输出）");
+      stdoutBox.classList.remove('hidden');
+      meta.textContent = `${currentLang} · exit=${r.exitCode}`;
+    }
+    $('runStatus').textContent = '';
+  } catch (e) {
+    $('runStatus').textContent = ui("请求失败");
+    stderrBox.textContent = String(e.message || e);
+    stderrBox.classList.remove('hidden');
+  }
+}
+loadSupportedLanguages();
+
+async function submitCode() {
+  if (guestMode) {
+    $('runOutput').classList.remove('hidden');
+    $('stdoutBox').classList.add('hidden');
+    $('stderrBox').innerHTML = `${escapeHtmlSafe(ui("当前处于免登录体验模式，提交代码判分与进度同步需登录后使用。"))} <a href="/login.html" style="color:var(--primary);text-decoration:underline;">${escapeHtmlSafe(ui("前往登录"))}</a>`;
+    $('stderrBox').classList.remove('hidden');
+    $('runStatus').textContent = ui("需登录");
+    return;
+  }
+  if (!currentProblem) { $('runStatus').textContent = ui("⚠️ 当前单元没有可提交的题目"); return; }
+  const code = $('codeEditor').value;
+  if (!code.trim()) { $('runStatus').textContent = ui("⚠️ 代码不能为空"); return; }
+  const kpId = currentKp.id, problemId = currentProblem.id;
+  const revision = practiceRevision, request = ++gradingRequest;
+  const sameProblem = () => request === gradingRequest && revision === practiceRevision &&
+    currentKp?.id === kpId && currentProblem?.id === problemId;
+  const sameCode = () => sameProblem() && $('codeEditor').value === code;
+  $('runStatus').textContent = ui("⏳ 判分中…");
+  $('submitBtn').disabled = true;
+  try {
+    const res = await eduFetch('/api/coding/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId: SESSION_ID, kpId, problemId, code }),
+    });
+    const r = await res.json();
+    if (!sameCode()) return;
+    renderGrade(r);
+    // 全部用例通过 → 标记已提交（悬浮窗答疑从"只提示"切换为"可给答案"）
+    if (!r.error && r.passed === r.total) {
+      problemSubmitted = true;
+      floatSyncTitle();
+    }
+    // 判分与成绩记录由服务端提交接口一起完成。
+    $('runStatus').textContent = '';
+  } catch (e) {
+    if (sameCode()) $('runStatus').textContent = ui("⚠️ 判分请求失败");
+  } finally {
+    if (sameProblem()) {
+      $('submitBtn').disabled = false;
+      if (!sameCode()) $('runStatus').textContent = ui("代码已修改，请重新提交判分");
+    }
+  }
+}
+
+function renderGrade(r) {
+  const box = $('gradeResult');
+  box.classList.remove('hidden');
+  if (r.error) {
+    box.innerHTML = '<div class="grade-comment">⚠️ ' + escapeHtml(r.error) + '</div>';
+    return;
+  }
+  const allPass = r.total > 0 && r.passed === r.total;
+  const score = Number.isFinite(r.objectiveScore) ? r.objectiveScore : (r.total > 0 ? Math.round(r.passed / r.total * 100) : 0);
+  const casesHtml = r.results.map((c) =>
+    '<div class="grade-case">' + (c.pass ? '<span style="color:#3b6d11">✓</span>' : '<span style="color:#a32d2d">✗</span>') + escapeHtml(c.desc) +
+    (c.output ? ' <span style="color:#888">(' + escapeHtml(c.output).slice(0, 60) + ')</span>' : '') + '</div>'
+  ).join('');
+  const hintsHtml = r.review && r.review.hints && r.review.hints.length
+    ? '<ul class="grade-hints">' + r.review.hints.map((h) => '<li>💡 ' + escapeHtml(h) + '</li>').join('') + '</ul>'
+    : '';
+  box.innerHTML =
+    '<div class="grade-head">' +
+    '<div class="grade-score ' + (allPass ? 'grade-pass' : 'grade-fail') + '">' + score + '</div>' +
+    ui("<div><div class=\"grade-title\">提交结果：") + r.passed + ' / ' + r.total + ui(" 用例通过") + (allPass ? ' 🎉' : '') + '</div>' +
+    '<div class="grade-cases">' + casesHtml + '</div></div></div>' +
+    (r.review && r.review.comment ? '<div class="grade-comment">' + escapeHtml(r.review.comment) + '</div>' : '') +
+    hintsHtml;
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+$('runBtn').addEventListener('click', runCode);
+$('submitBtn').addEventListener('click', submitCode);
+
+/* ============ 做题助手悬浮窗（P3） ============ */
+const FLOAT_SESSION = SESSION_ID + '~' + crypto.randomUUID();
+let practiceHelper = false;
+let floatBusy = false;
+let problemSubmitted = false; // 当前题目是否已提交通过（提交前智能体只提示不给答案）
+
+function floatCodingContext() {
+  const out = $('stdoutBox'), err = $('stderrBox');
+  return {
+    mode: 'coding',
+    kpId: currentKp ? currentKp.id : '',
+    problemTitle: currentProblem ? currentProblem.title : (currentKp ? currentKp.title : ''),
+    problemId: currentProblem ? currentProblem.id : '',
+    problemDescription: currentProblem ? currentProblem.description : $('problemDesc').textContent,
+    testRequirements: currentProblem ? currentProblem.testCases.map((t) => t.desc) : [],
+    submitted: problemSubmitted,
+    code: $('codeEditor').value,
+    gradeFeedback: $('gradeResult').classList.contains('hidden') ? '' : $('gradeResult').textContent,
+    lastRun: {
+      stdout: out.classList.contains('hidden') ? '' : out.textContent,
+      stderr: err.classList.contains('hidden') ? '' : err.textContent,
+      exitCode: $('runMeta').textContent || '',
+    },
+  };
+}
+
+/** 悬浮窗头部同步显示"当前题目"，让用户知道智能体感知到了什么 */
+function floatSyncTitle() {
+  const title = currentProblem ? currentProblem.title : (currentKp ? currentKp.title + ui("（自由练习）") : ui("未选择单元"));
+  const state = problemSubmitted ? ui(" · 已提交 ✅") : (currentProblem ? ui(" · 未提交（只能提示）") : '');
+  $('floatTitle').textContent = ui("💬 做题助手 · ") + title + state;
+}
+
+const floatSimpleMarkdown = EduMarkdown.renderMarkdown;
+
+function floatAddMsg(role, content, typing) {
+  const box = $('floatMsgs');
+  const el = document.createElement('div');
+  el.className = 'float-msg ' + role + (typing ? ' typing' : '');
+  el.innerHTML = typing ? ui("🤔 正在思考…") : floatSimpleMarkdown(content);
+  box.appendChild(el);
+  box.scrollTop = box.scrollHeight;
+  return el;
+}
+
+async function floatSend() {
+  const input = $('floatInput');
+  const msg = input.value.trim();
+  if (!msg || floatBusy) return;
+  input.value = '';
+  floatBusy = true;
+  $('floatSendBtn').disabled = true;
+  floatAddMsg('user', msg);
+  const botEl = floatAddMsg('bot', '', true);
+  let reply = '';
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 180000);
+  let reader;
+  try {
+    if (practiceHelper) {
+      reply = await askExercise(floatCodingContext(), msg, controller.signal);
+      botEl.classList.remove('typing');
+      botEl.innerHTML = floatSimpleMarkdown(reply);
+      $('floatMsgs').scrollTop = $('floatMsgs').scrollHeight;
+      return;
+    }
+    const res = await eduFetch('/api/chat/stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId: FLOAT_SESSION, message: msg, context: floatCodingContext() }),
+      signal: controller.signal,
+    });
+    if (!res.ok || !res.body) throw new Error('HTTP ' + res.status);
+    reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let completed = false;
+    while (!completed) {
+      const { done, value } = await reader.read();
+      buffer += done ? decoder.decode() + '\n\n' : decoder.decode(value, { stream: true });
+      const blocks = buffer.split(/\r?\n\r?\n/);
+      buffer = blocks.pop();
+      for (const block of blocks) {
+        let type = '', dataStr = '';
+        for (const line of block.split(/\r?\n/)) {
+          if (line.startsWith('event:')) type = line.slice(6).trim();
+          else if (line.startsWith('data:')) dataStr += line.slice(5).trim();
+        }
+        if (type === 'delta') {
+          reply += JSON.parse(dataStr).text || '';
+          botEl.classList.remove('typing');
+          botEl.innerHTML = floatSimpleMarkdown(reply);
+          $('floatMsgs').scrollTop = $('floatMsgs').scrollHeight;
+        } else if (type === 'error') {
+          throw new Error(JSON.parse(dataStr).message || ui("出错了"));
+        } else if (type === 'done') {
+          const result = JSON.parse(dataStr);
+          if (typeof result.reply === 'string') reply = result.reply;
+          completed = true;
+          break;
+        }
+      }
+      if (done && !completed) throw new Error(ui("连接已中断，请重试"));
+    }
+    botEl.classList.remove('typing');
+    botEl.innerHTML = reply ? floatSimpleMarkdown(reply) : ui("（没有收到回复，请重试）");
+  } catch (e) {
+    botEl.classList.remove('typing');
+    botEl.innerHTML = (reply ? floatSimpleMarkdown(reply) + '<br><br>' : '') +
+      ui("⚠️ 请求失败：") + escapeHtml(e.name === 'AbortError' ? ui("请求超时，请重试") : (e.message || e));
+  } finally {
+    clearTimeout(timeout);
+    if (reader) reader.cancel().catch(() => {});
+    floatBusy = false;
+    $('floatSendBtn').disabled = false;
+    $('floatInput').focus();
+  }
+}
+
+$('floatFab').addEventListener('click', () => $('floatWindow').classList.toggle('hidden'));
+$('floatClear').onclick = () => {
+  if (floatBusy) return;
+  clearExercise();
+  $('floatMsgs').replaceChildren();
+  $('floatInput').value = '';
+  $('floatInput').focus();
+};
+$('floatClose').addEventListener('click', () => $('floatWindow').classList.add('hidden'));
+$('floatSendBtn').addEventListener('click', floatSend);
+$('floatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) floatSend(); });
+$('codeEditor').addEventListener('keydown', (e) => {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const t = e.target;
+    const s = t.selectionStart;
+    t.value = t.value.slice(0, s) + '  ' + t.value.slice(t.selectionEnd);
+    t.selectionStart = t.selectionEnd = s + 2;
+  }
+});
+const courseLoaded = loadCourse();
+window.addEventListener('edu:select-topic', async event => {
+  await courseLoaded;
+  const kp = courseData?.chapters?.flatMap(ch => ch.knowledgePoints).find(kp => kp.id === event.detail.kpId);
+  if (kp) selectUnit(kp);
+});
+</script>
+</body>
+</html>

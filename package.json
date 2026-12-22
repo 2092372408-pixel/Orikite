@@ -1,0 +1,36 @@
+{
+  "name": "edupilot",
+  "version": "2.5.1",
+  "description": "Orikite · AI 学习工作台：把教材变成课程，用练习检验理解，在个人主页积累并分享学习成果。",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "dependencies": {
+    "@firecrawl/anydoc": "0.2.4",
+    "@langchain/core": "^1.2.9",
+    "@langchain/langgraph": "^1.4.12",
+    "@langchain/openai": "^1.5.10",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "better-sqlite3": "^13.0.3",
+    "jsonrepair": "3.15.0",
+    "openid-client": "6.9.1",
+    "zod": "^4.4.3"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js",
+    "check:publication": "node .github/check-publication.cjs",
+    "eval:memory": "node tools/evaluate-memory.cjs",
+    "desktop:prepare": "node desktop/prepare.cjs",
+    "desktop:python": "node desktop/python.cjs",
+    "desktop:dev": "electron desktop/app",
+    "desktop:win": "electron-builder --config desktop/builder.cjs --win --x64 --publish never",
+    "desktop:mac": "electron-builder --config desktop/builder.cjs --mac --publish never"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "electron": "45.0.0",
+    "electron-builder": "26.18.0"
+  }
+}

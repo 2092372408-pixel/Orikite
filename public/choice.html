@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <script src="/study-resume.js"></script>
+  <script src="/guest-practice.js"></script>
+  <script src="ui-en.js"></script>
+  <script src="i18n.js"></script>
+  <script src="settings.js"></script>
+  <script src="/app-navigation.js?v=2" defer></script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title data-ui="Orikite · 选择题练习">Orikite · 选择题练习</title>
+<link rel="stylesheet" href="/style.css?v=49" />
+<style>
+/* 选择题页专用样式 */
+.coding-main { height: calc(100vh - 60px); }
+.coding-side { flex: 0 0 220px; }
+.coding-panel { display: flex; flex-direction: column; min-width: 0; background: var(--bg); }
+.coding-body { flex: 1; overflow-y: auto; padding: 24px clamp(18px, 4vw, 48px) 48px; display: flex; flex-direction: column; gap: 14px; max-width: 900px; width: 100%; margin: 0 auto; }
+.coding-body { max-width: 840px; padding-top: clamp(26px, 7vh, 70px); }
+.problem-card h3 { font-size: 21px; font-weight: 650; letter-spacing: -.3px; }
+.choice-stats { display: flex; align-items: center; gap: 14px; color: var(--text-2); font-size: 14px; margin: 18px 0 26px; }
+.choice-stats progress { flex: 1; min-width: 30px; border: 0; height: 7px; border-radius: 8px; overflow: hidden; accent-color: var(--primary); }
+.choice-stats progress::-webkit-progress-bar { background: var(--border); }
+.choice-stats progress::-webkit-progress-value { background: var(--primary); }
+.choice-item { background: var(--panel); border: 1px solid var(--border); border-radius: 22px; padding: clamp(20px, 4vw, 36px); }
+.choice-q { font-size: clamp(18px, 2vw, 22px); margin-bottom: 24px; font-weight: 600; line-height: 1.55; overflow-wrap: anywhere; }
+.choice-opts { display: grid; gap: 12px; }
+.choice-opt, .choice-next { display: flex; align-items: center; gap: 14px; font: inherit; font-size: 16px; border-radius: 13px; cursor: pointer; }
+.choice-opt { background: var(--panel); border: 1.5px solid var(--border-strong); min-height: 58px; padding: 10px 16px; color: var(--text); text-align: left; overflow-wrap: anywhere; }
+.choice-opt::before { content: attr(data-letter); flex: 0 0 30px; line-height: 30px; background: var(--bg); color: var(--text-2); border-radius: 9px; font-size: 14px; font-weight: 600; text-align: center; }
+.choice-opt:not(:disabled):hover { border-color: var(--primary); background: var(--primary-light); }
+.choice-opt.right { border-color: #0b9481; background: #e5faf3; color: #056053; }
+.choice-opt.wrong { border-color: #da5454; background: #fff0ee; color: #a32d2d; }
+.choice-opt.right::after, .choice-opt.wrong::after { content: '✓'; margin-left: auto; font-weight: 700; }
+.choice-opt.wrong::after { content: '✕'; }
+.choice-opt:disabled { cursor: default; }
+.choice-feedback { font-size: 15px; margin-top: 22px; line-height: 1.7; color: var(--text); overflow-wrap: anywhere; }
+.choice-feedback [role=status] { font-size: 12px; color: var(--text-2); }
+.choice-next { margin: 16px 0 0 auto; padding: 12px 24px; font-weight: 600; background: var(--primary-dark); color: white; border: 0; }
+.choice-next:hover { filter: brightness(1.15); }
+.choice-next + .choice-next { background: var(--primary-light); color: var(--primary); }
+.float-fab[hidden] { display: none; }
+.float-fab {
+  position: fixed; right: 24px; bottom: 24px; z-index: 60;
+  width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(47, 69, 56, 0.14); cursor: pointer;
+  background: var(--primary); color: #fff; display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(24, 34, 26, .16); transition: transform .15s, background .15s;
+}
+.float-fab:hover { transform: translateY(-1px); background: var(--primary-dark); }
+.float-window {
+  position: fixed; right: 24px; bottom: 82px; z-index: 60;
+  width: min(410px, calc(100vw - 48px)); height: 510px; max-height: 70vh;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(24, 34, 26, .12);
+  display: flex; flex-direction: column; overflow: hidden;
+  animation: fadeIn .2s ease;
+}
+.float-window.hidden { display: none; }
+.float-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+  font-size: 15px; font-weight: 600; background: var(--panel);
+}
+.float-head button { border: none; background: var(--bg); min-width: 34px; height: 34px; border-radius: 50%; font-size: 16px; cursor: pointer; color: var(--text-2); }
+.float-head #floatClear { margin-left:auto; margin-right:6px; font-size:12px; background:transparent; flex-shrink:0; border-radius:6px; }
+.float-msgs { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.float-msg {
+  max-width: 88%; padding: 8px 12px; border-radius: 12px;
+  font-size: var(--chat-font-size); line-height: 1.65; word-break: break-word;
+}
+.float-msg.user { align-self: flex-end; background: var(--primary-light); color: var(--text); }
+.float-msg.bot { align-self: flex-start; max-width: 100%; padding-inline: 4px; }
+.float-start { color: var(--text-2); line-height: 1.7; font-size: 15px; padding: 10px 4px; }
+.float-start button { display: block; margin-top: 12px; border: 0; color: var(--primary); border-radius: 12px; background: var(--primary-light); font: inherit; padding: 9px 14px; cursor: pointer; }
+.float-msg.bot.typing { color: var(--text-2); }
+.float-input-bar { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border); }
+.float-input-bar input {
+  flex: 1; border: 1px solid var(--border); border-radius: 9px;
+  padding: 12px; font-size: 15px; outline: none; background: var(--bg); color: var(--text);
+}
+.float-input-bar input:focus { border-color: var(--primary); }
+.float-input-bar button {
+  background: var(--primary); color: #fff; border: none; border-radius: 9px;
+  padding: 8px 14px; cursor: pointer; font-size: 13px; font-weight: 500;
+}
+.float-input-bar button:disabled { opacity: .5; cursor: not-allowed; }
+body.app-embedded .coding-panel .chat-head { display: none; }
+@media (min-width: 940px) {
+  body.app-embedded:has(.float-window:not(.hidden)) .coding-panel { margin-right: min(36vw, 442px); }
+  body.app-embedded .float-window { width: min(34vw, 410px); top: 24px; bottom: 24px; height: auto; max-height: none; }
+  body.app-embedded:has(.float-window:not(.hidden)) .float-fab { display: none; }
+}
+</style>
+  <link rel="stylesheet" href="/learning-library.css">
+  <script src="/feedback.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo"><img src="/logo-mark.png" alt="Orikite" width="42" height="42" /></div>
+      <div>
+        <h1>Orikite</h1>
+        <p class="sub" data-ui="单元做题区 · 选择题">单元做题区 · 选择题</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <a href="/coding.html" class="btn-ghost" data-ui="去代码实践">去代码实践</a>
+      <a href="/" class="btn-ghost" data-ui="↩ 返回对话">↩ 返回对话</a>
+    </div>
+  </header>
+
+  <div class="main coding-main">
+    <aside class="sidebar coding-side">
+      <div class="side-head">
+        <h2 id="courseTitle" data-ui="课程">课程</h2>
+      </div>
+      <div class="chapter-list" id="unitList"></div>
+      <div class="side-foot">
+        <p data-ui="💡 选择一个单元开始选择题练习">💡 选择一个单元开始选择题练习</p>
+      </div>
+    </aside>
+
+    <main class="chat-panel coding-panel">
+      <div class="chat-head">
+        <div class="now-learning">
+          <span class="dot"></span>
+          <span id="unitLabel" data-ui="选择一个单元开始练习">选择一个单元开始练习</span>
+        </div>
+      </div>
+
+      <div class="coding-body">
+        <div class="problem-card">
+          <h3 id="choiceTitle">—</h3>
+          <div class="choice-stats hidden" id="choiceStats" role="status"></div>
+          <div class="choice-list" id="choiceList"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- 做题助手悬浮窗（选择题页也可问概念） -->
+<button class="float-fab" id="floatFab" type="button" aria-controls="floatWindow" aria-expanded="false" aria-label="问做题助手" data-ui-aria-label="问做题助手" title="问做题助手" data-ui-title="问做题助手"><svg class="icon" aria-hidden="true"><use href="/icons.svg#chat"></use></svg></button>
+<div class="float-window hidden" id="floatWindow">
+  <div class="float-head">
+    <span id="floatTitle" data-ui="💬 做题助手">💬 做题助手</span>
+    <button type="button" id="floatClear" data-ui="清空">清空</button>
+    <button id="floatClose" title="关闭" data-ui-title="关闭">✕</button>
+  </div>
+  <div class="float-msgs" id="floatMsgs"></div>
+  <div class="float-input-bar">
+    <input id="floatInput" placeholder="问概念 / 问这道题怎么解…" autocomplete="off" data-ui-placeholder="问概念 / 问这道题怎么解…">
+    <button id="floatSendBtn" data-ui="发送">发送</button>
+  </div>
+</div>
+
+<script src="/markdown.js?v=43"></script>
+<script src="/practice-helper.js?v=255" data-exercise></script>
+<script>
+/* ============ 选择题页 · 逻辑 ============ */
+/* 课程跟随：从主界面跳转带 ?course=；选择题题库仅内置课程提供（素材课显示引导空态） */
+const _uid = localStorage.getItem('eduowl_uid') || ('demo-' + Date.now());
+const _practiceCourse = new URLSearchParams(location.search).get('course') || 'python-intro';
+localStorage.setItem('eduowl_uid', _uid);
+let SESSION_ID = _uid + '@' + _practiceCourse;
+let accountLearning;
+let courseData = null;
+let currentKp = null;
+let choiceStats = { total: 0, correct: 0 };
+
+const $ = (id) => document.getElementById(id);
+
+/** 轻量转义（页面无 escapeHtml 工具） */
+function escapeHtmlSafe(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/** 无题库场景：整页引导（素材课 / 课程加载失败） */
+function showPracticeEmpty(html) {
+  const body = document.querySelector('.coding-body');
+  if (body) body.innerHTML = '<div style="max-width:520px;margin:56px auto;text-align:center;color:var(--text-2);font-size:14px;line-height:2;padding:0 18px;">' + html + '</div>';
+  const t = $('courseTitle');
+  if (t) t.textContent = (courseData && courseData.title) || ui("做题区");
+}
+
+/** 保存同一次作答；重试沿用 requestId，服务端核验并防止重复计分。 */
+let guestMode = false;
+let guestCatalog = null;
+
+async function recordAnswer(answer, status, retry) {
+  retry.disabled = true;
+  retry.hidden = true;
+  status.textContent = ui("正在保存作答…");
+  if (guestMode) {
+    try {
+      const q = guestCatalog.quizzes[answer.kpId].find(item => item.q === answer.question);
+      GuestPractice.record(courseData.id, answer.kpId, q, answer.userAnswer);
+      status.textContent = eduLanguage() === 'en' ? 'Saved on this device' : '已保存在本机';
+    } catch (_) {
+      status.textContent = eduLanguage() === 'en' ? 'Could not save progress' : '进度未保存';
+      retry.hidden = retry.disabled = false;
+    }
+    return;
+  }
+  try {
+    const res = await eduFetch('/api/coding/record', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(answer),
+      signal: AbortSignal.timeout(15000),
+    });
+    const result = await res.json();
+    if (!res.ok || !result.ok) throw new Error(result.error || 'HTTP ' + res.status);
+    status.textContent = ui("作答已保存");
+    if (window.parent !== window) window.parent.postMessage({ type: 'edupilot:practice-saved' }, location.origin);
+  } catch (e) {
+    status.textContent = ui("作答未保存：") + (e.message || ui("请重试"));
+    retry.hidden = false;
+  } finally {
+    retry.disabled = false;
+  }
+}
+
+async function loadCourse() {
+  const me = await (await eduFetch('/api/auth/me')).json();
+  if (me.authenticated && me.user?.uid) SESSION_ID = me.user.uid + '@' + _practiceCourse;
+  const res = await eduFetch('/api/course?' + new URLSearchParams({ sessionId: SESSION_ID, lang: eduLanguage() }));
+  let d = res.ok ? await res.json() : null;
+  if (res.status === 401) {
+    const gRes = await eduFetch('/api/guest/catalog?lang=' + (window.eduLanguage?.() || 'zh'));
+    if (gRes.ok) {
+      guestCatalog = await gRes.json();
+      guestMode = true;
+      $('floatFab').hidden = true;
+      d = { course: guestCatalog.course, dynamic: false };
+    }
+  }
+  if (!d || !d.course) {
+    showPracticeEmpty(ui("⚠️ 课程加载失败：") + escapeHtmlSafe((d && d.error) || ui("服务异常，请刷新重试")));
+    return;
+  }
+  practiceHelper = !!d.practiceHelper;
+  courseData = d.course;
+  accountLearning = me.authMode === 'cloud' && me.authenticated ? d.learning : null;
+  if (d.dynamic) {
+    // 素材课程：无内置题库 → 引导回主界面学习，不渲染 Python 单元
+    showPracticeEmpty(
+      ui("📚 当前是素材课程《<b>") + escapeHtmlSafe(courseData.title) + ui("</b>》。<br>") +
+      ui("请在课程对话中开始素材练习，或切换至内置课程。<br><br>") +
+      ui("<a href=\"/\" style=\"color:var(--primary)\">↩ 回到主界面，用对话学这份素材</a>"));
+    return;
+  }
+  $('courseTitle').textContent = courseData.title;
+  const list = $('unitList');
+  courseData.chapters.forEach((ch) => {
+    const sec = document.createElement('div');
+    sec.className = 'chapter';
+    const t = document.createElement('div');
+    t.className = 'chapter-title';
+    t.textContent = ch.title;
+    sec.appendChild(t);
+    ch.knowledgePoints.forEach((kp) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'kp-item';
+      item.dataset.kpId = kp.id;
+      item.innerHTML = ui("<span class=\"kp-phase\">练</span><span class=\"kp-name\">") + escapeHtml(kp.title) + '</span>';
+      item.addEventListener('click', () => selectUnit(kp));
+      sec.appendChild(item);
+    });
+    list.appendChild(sec);
+  });
+  const requested = new URLSearchParams(location.search).get('kp');
+  const topics = courseData.chapters.flatMap(ch => ch.knowledgePoints);
+  const latest = StudyResume.checkpoint({ course: courseData, learning: accountLearning }, [], SESSION_ID);
+  const firstKp = topics.find(kp => kp.id === requested) || latest.topic || topics[0];
+  if (firstKp && !currentKp) await selectUnit(firstKp);
+}
+
+async function selectUnit(kp, restart = false) {
+  currentKp = kp;
+  document.querySelectorAll('.kp-item').forEach((el) => el.classList.toggle('active', el.dataset.kpId === kp.id));
+  $('unitLabel').textContent = ui("当前单元：") + kp.title;
+  const d = !guestMode && kp.quiz ? { quiz: kp.quiz } : guestMode
+    ? { quiz: guestCatalog?.quizzes?.[kp.id] || [] }
+    : await (await eduFetch('/api/coding/quiz?kpId=' + kp.id)).json();
+  if (currentKp !== kp) return;
+  const quiz = guestMode && !restart ? GuestPractice.remaining(courseData.id, kp.id, d.quiz || []) : d.quiz || [];
+  const en = eduLanguage() === 'en';
+  const container = document.querySelector('.coding-body');
+  container.scrollTop = 0;
+  $('choiceTitle').textContent = kp.title + ui(" · 选择题");
+  const list = $('choiceList');
+  list.innerHTML = '';
+  choiceStats = { total: 0, correct: 0 };
+  $('choiceStats').classList.add('hidden');
+  floatSyncTitle();
+  if (!quiz.length) {
+    list.innerHTML = ui("<div class=\"choice-feedback\">本单元暂无选择题</div>");
+    return;
+  }
+  const resume = !restart && StudyResume.round(kp, accountLearning);
+  if (resume) choiceStats = { total: resume.index, correct: resume.correct };
+  renderChoiceStats(quiz.length);
+  quiz.forEach((q, qi) => {
+    const kpId = kp.id;
+    const item = document.createElement('div');
+    item.className = 'choice-item';
+    item.hidden = qi !== choiceStats.total;
+    item.innerHTML = '<div class="choice-q">' + (qi + 1) + '. ' + escapeHtml(q.q) + '</div><div class="choice-opts"></div><div class="choice-feedback hidden"></div>';
+    const opts = item.querySelector('.choice-opts');
+    const fb = item.querySelector('.choice-feedback');
+    (q.options || []).forEach((opt, oi) => {
+      const letter = String.fromCharCode(65 + oi);
+      const btn = document.createElement('button');
+      btn.className = 'choice-opt';
+      btn.dataset.letter = letter;
+      btn.textContent = opt;
+      btn.setAttribute('aria-label', letter + '. ' + opt);
+      btn.addEventListener('click', () => {
+        if (btn.disabled) return;
+        opts.querySelectorAll('.choice-opt').forEach((b) => (b.disabled = true));
+        const correct = letter === q.answer;
+        choiceStats.total++;
+        if (correct) { choiceStats.correct++; btn.classList.add('right'); }
+        else {
+          btn.classList.add('wrong');
+          opts.querySelectorAll('.choice-opt').forEach((b) => { if (b.dataset.letter === q.answer) b.classList.add('right'); });
+        }
+        fb.classList.remove('hidden');
+        fb.innerHTML = (correct ? ui("✅ 回答正确！") : ui("❌ 正确答案是 ") + escapeHtml(q.answer) + ui("。")) + (q.explanation ? '<br/>' + escapeHtml(q.explanation) : '');
+        renderChoiceStats(quiz.length);
+        // 判分结果回写主会话（报告错题本/复习/主对话记忆可见）
+        const status = document.createElement('span');
+        status.setAttribute('role', 'status');
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'btn-ghost small';
+        retry.textContent = ui("重试保存");
+        const answer = { sessionId: SESSION_ID, kind: 'choice', kpId, question: q.q, userAnswer: letter, requestId: crypto.randomUUID() };
+        retry.addEventListener('click', () => recordAnswer(answer, status, retry));
+        fb.append(document.createElement('br'), status, retry);
+        recordAnswer(answer, status, retry);
+        const next = document.createElement('button');
+        next.type = 'button';
+        next.className = 'choice-next';
+        const last = qi + 1 === quiz.length;
+        next.textContent = last ? (en ? 'See results' : '查看成绩') : (en ? 'Continue →' : '下一题 →');
+        fb.append(next);
+        next.addEventListener('click', () => {
+          container.scrollTop = 0;
+          if (!last) {
+            item.hidden = true;
+            item.nextElementSibling.hidden = false;
+            item.nextElementSibling.querySelector('button').focus({ preventScroll: true });
+            return;
+          }
+          const score = document.createElement('h3');
+          score.textContent = (en ? 'Correct answers: ' : '本轮答对 ') + choiceStats.correct + ' / ' + quiz.length;
+          const again = document.createElement('button');
+          again.type = 'button';
+          again.className = 'choice-next';
+          again.textContent = en ? 'Practice again' : '再练一轮';
+          again.onclick = () => selectUnit(kp, true);
+          const topics = courseData.chapters.flatMap(ch => ch.knowledgePoints);
+          const upcoming = topics[topics.indexOf(kp) + 1];
+          const go = document.createElement('button');
+          go.type = 'button';
+          go.className = 'choice-next';
+          go.textContent = upcoming ? (en ? 'Next: ' : '下一节 · ') + upcoming.title + ' →' : (en ? 'View report' : '查看学习报告');
+          go.onclick = () => {
+            if (window.parent === window && upcoming) return selectUnit(upcoming);
+            const href = upcoming ? '/choice.html?' + new URLSearchParams({ course: courseData.id, kp: upcoming.id }) : '/report.html';
+            if (window.EduNavigation) window.EduNavigation.navigate(href);
+            else location.assign(href);
+          };
+          item.replaceChildren(score, go, again);
+          go.focus();
+        });
+        next.scrollIntoView({ block: 'nearest' });
+      });
+      opts.appendChild(btn);
+    });
+    list.appendChild(item);
+  });
+}
+
+function renderChoiceStats(count) {
+  const s = $('choiceStats');
+  s.classList.remove('hidden');
+  const progress = document.createElement('progress');
+  progress.max = count;
+  progress.value = choiceStats.total;
+  const en = eduLanguage() === 'en';
+  progress.setAttribute('aria-label', en ? 'Answered' : '已作答');
+  s.replaceChildren((en ? 'Answered ' : '已答 ') + choiceStats.total + ' / ' + count,
+    progress, (en ? 'Correct ' : '答对 ') + choiceStats.correct);
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/* ============ 做题助手悬浮窗 ============ */
+const helperId = crypto.randomUUID();
+let practiceHelper = false;
+let floatBusy = false;
+
+function floatChoiceContext() {
+  return {
+    mode: 'choice',
+    kpId: currentKp ? currentKp.id : '',
+    problemTitle: currentKp ? currentKp.title : '',
+    problemDescription: $('choiceList').querySelector('.choice-item:not([hidden])')?.innerText || $('choiceList').innerText,
+    submitted: !$('choiceList').querySelector('.choice-item:not([hidden]) .choice-opt:enabled'),
+    code: '',
+    lastRun: null,
+  };
+}
+
+function floatSyncTitle() {
+  $('floatTitle').textContent = (eduLanguage() === 'en' ? 'Tutor' : '练习小助手') + (currentKp ? ' · ' + currentKp.title : '');
+}
+
+const floatSimpleMarkdown = EduMarkdown.renderMarkdown;
+
+function floatAddMsg(role, content, typing) {
+  const box = $('floatMsgs');
+  const el = document.createElement('div');
+  el.className = 'float-msg ' + role + (typing ? ' typing' : '');
+  el.innerHTML = typing ? ui("🤔 正在思考…") : floatSimpleMarkdown(content);
+  box.appendChild(el);
+  box.scrollTop = box.scrollHeight;
+  return el;
+}
+
+async function floatSend() {
+  const input = $('floatInput');
+  const msg = input.value.trim();
+  if (!msg || floatBusy) return;
+  if (!practiceHelper && document.body.classList.contains('app-embedded') && window.parent.EduStart?.needsKey()) {
+    window.parent.EduStart.model();
+    return;
+  }
+  input.value = '';
+  floatBusy = true;
+  $('floatSendBtn').disabled = true;
+  $('floatMsgs').querySelector('.float-start')?.remove();
+  floatAddMsg('user', msg);
+  const botEl = floatAddMsg('bot', '', true);
+  let reply = '';
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 180000);
+  let reader;
+  try {
+    if (practiceHelper) {
+      reply = await askExercise(floatChoiceContext(), msg, controller.signal);
+      botEl.classList.remove('typing');
+      botEl.innerHTML = floatSimpleMarkdown(reply);
+      $('floatMsgs').scrollTop = $('floatMsgs').scrollHeight;
+      return;
+    }
+    const res = await eduFetch('/api/chat/stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId: SESSION_ID + '~' + helperId, message: msg, context: floatChoiceContext() }),
+      signal: controller.signal,
+    });
+    if (!res.ok || !res.body) throw new Error('HTTP ' + res.status);
+    reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let completed = false;
+    while (!completed) {
+      const { done, value } = await reader.read();
+      buffer += done ? decoder.decode() + '\n\n' : decoder.decode(value, { stream: true });
+      const blocks = buffer.split(/\r?\n\r?\n/);
+      buffer = blocks.pop();
+      for (const block of blocks) {
+        let type = '', dataStr = '';
+        for (const line of block.split(/\r?\n/)) {
+          if (line.startsWith('event:')) type = line.slice(6).trim();
+          else if (line.startsWith('data:')) dataStr += line.slice(5).trim();
+        }
+        if (type === 'delta') {
+          reply += JSON.parse(dataStr).text || '';
+          botEl.classList.remove('typing');
+          botEl.innerHTML = floatSimpleMarkdown(reply);
+          $('floatMsgs').scrollTop = $('floatMsgs').scrollHeight;
+        } else if (type === 'error') {
+          throw new Error(JSON.parse(dataStr).message || ui("出错了"));
+        } else if (type === 'done') {
+          const result = JSON.parse(dataStr);
+          if (typeof result.reply === 'string') reply = result.reply;
+          completed = true;
+          break;
+        }
+      }
+      if (done && !completed) throw new Error(ui("连接已中断，请重试"));
+    }
+    botEl.classList.remove('typing');
+    botEl.innerHTML = reply ? floatSimpleMarkdown(reply) : ui("（没有收到回复，请重试）");
+  } catch (e) {
+    botEl.classList.remove('typing');
+    botEl.innerHTML = (reply ? floatSimpleMarkdown(reply) + '<br><br>' : '') +
+      ui("⚠️ 请求失败：") + escapeHtml(e.name === 'AbortError' ? ui("请求超时，请重试") : (e.message || e));
+  } finally {
+    clearTimeout(timeout);
+    if (reader) reader.cancel().catch(() => {});
+    floatBusy = false;
+    $('floatSendBtn').disabled = false;
+    $('floatInput').focus();
+  }
+}
+
+function toggleHelper(open) {
+  $('floatWindow').classList.toggle('hidden', !open);
+  $('floatFab').setAttribute('aria-expanded', String(open));
+  if (open && !$('floatMsgs').querySelector('.float-msg')) {
+    const en = eduLanguage() === 'en';
+    const start = document.createElement('div');
+    start.className = 'float-start';
+    start.textContent = en ? 'What would you like to ask about this question?' : '这道题卡在哪里？选一个问题，或写下你的思路。';
+    for (const prompt of en ? ['Give me a hint', 'Explain the key concept'] : ['给我一点提示', '这道题考查什么概念？']) {
+      const btn = document.createElement('button');
+      btn.textContent = prompt;
+      btn.onclick = () => { $('floatInput').value = prompt; $('floatInput').focus(); };
+      start.append(btn);
+    }
+    $('floatMsgs').replaceChildren(start);
+  }
+  $(open ? 'floatInput' : 'floatFab').focus();
+}
+$('floatFab').addEventListener('click', () => toggleHelper($('floatWindow').classList.contains('hidden')));
+$('floatClear').onclick = () => {
+  if (floatBusy) return;
+  clearExercise();
+  $('floatMsgs').replaceChildren();
+  $('floatInput').value = '';
+  $('floatInput').focus();
+};
+$('floatClose').addEventListener('click', () => toggleHelper(false));
+$('floatWindow').addEventListener('keydown', e => { if (e.key === 'Escape') toggleHelper(false); });
+$('floatSendBtn').addEventListener('click', floatSend);
+$('floatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) floatSend(); });
+
+const courseLoaded = loadCourse();
+window.addEventListener('edu:select-topic', async event => {
+  await courseLoaded;
+  const kp = courseData?.chapters?.flatMap(ch => ch.knowledgePoints).find(kp => kp.id === event.detail.kpId);
+  if (kp && kp !== currentKp) selectUnit(kp);
+});
+</script>
+</body>
+</html>
