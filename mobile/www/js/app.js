@@ -1384,23 +1384,30 @@
       button.innerHTML = `<div class="concept-copy"><strong>${esc(button.title)}</strong><small>${item.id === sid ? (en ? 'Current' : '当前对话') : esc(item.lastAt ? new Date(item.lastAt).toLocaleString() : '')}</small></div>`;
       if (!Array.isArray(appState.archived)) { $('drawerThreads').append(button); continue; }
       $('drawerThreads').append(EduChatRow(button, archived, en, async action => {
-        if (sid !== appState.sessionId) return;
-        if (appState.streaming) return showToast(en ? 'Wait for the reply to finish' : '请等待回复结束');
+        const fail = message => {
+          if (action === 'delete') throw new Error(message);
+          showToast(message);
+        };
+        if (sid !== appState.sessionId) return fail(en ? 'Reopen chat history' : '请重新打开本课对话');
+        if (appState.streaming) return fail(en ? 'Wait for the reply to finish' : '请等待回复结束');
         const res = await Api.request('/api/conversations', { method:'POST', body:{sessionId:sid, id:item.id, action} });
-        if (!res.ok) return showToast(res.data?.error || (en ? 'Please retry' : '操作失败，请重试'));
-        if (action === 'delete') await EduDeviceHistory(Api.getState().serverUrl, item.id, {generation:'deleted',messages:[]});
+        if (!res.ok) return fail(res.data?.error || (en ? 'Please retry' : '操作失败，请重试'));
+        if (action === 'delete') await EduDeviceHistory(Api.getState().serverUrl, item.id, {generation:'deleted',messages:[]}).catch(() => {});
         if (sid !== appState.sessionId) return;
-        if (action === 'delete') showToast(en ? 'Chat deleted' : '对话已删除');
-        closeSheet('courseDrawerSheet');
         if (item.id === sid || action === 'restore') {
           setThread(action === 'restore' ? item.id : res.data.id);
-          switchTab('chat');
+          if (action !== 'delete') {
+            closeSheet('courseDrawerSheet');
+            return switchTab('chat');
+          }
+          await loadChatContext();
         } else {
           appState.conversations = appState.conversations.filter(c => c.id !== item.id);
           appState.archived = appState.archived.filter(c => c.id !== item.id);
           if (action === 'archive') appState.archived.unshift(item);
-          openCourseDrawer();
         }
+        openCourseDrawer();
+        if (action === 'delete') showToast(en ? 'Chat deleted' : '对话已删除');
       }));
     }
     $('courseDrawerBody').querySelectorAll('[data-drawer-course]').forEach((btn) => {
@@ -3180,6 +3187,8 @@
     const capApp = window.Capacitor?.Plugins?.App;
     if (capApp?.addListener) {
       capApp.addListener('backButton', () => {
+        const dialog = document.querySelector('.learner-dialog[open]');
+        if (dialog) return dialog.querySelector('[value=cancel], .dismiss').click();
         const anySheet = [...document.querySelectorAll('.sheet-backdrop')].some((el) => !el.classList.contains('hidden'));
         if (anySheet) { closeAllSheets(); return; }
         if (!$('authSheet').classList.contains('hidden') && appState.guestMode) { closeAuthScreen(); return; }
@@ -3191,6 +3200,8 @@
     window.addEventListener('message', (e) => {
       if (e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
       if (e.data.type === 'sim-back') {
+        const dialog = document.querySelector('.learner-dialog[open]');
+        if (dialog) return dialog.querySelector('[value=cancel], .dismiss').click();
         const anySheet = [...document.querySelectorAll('.sheet-backdrop')].some((el) => !el.classList.contains('hidden'));
         if (anySheet) { closeAllSheets(); return; }
         if (!$('authSheet').classList.contains('hidden')) { closeAuthScreen(); return; }

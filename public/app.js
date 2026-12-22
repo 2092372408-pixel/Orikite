@@ -2297,18 +2297,32 @@ async function loadConversations(loadingCourse = false) {
     // Older servers treat any conversations POST as a request to create a chat.
     if (!Array.isArray(data.archived)) { list.appendChild(button); continue; }
     const row = EduChatRow(button, archived, en, async action => {
-      if (sending || switchingLock || sessionId !== SESSION_ID) return;
+      if (sending || switchingLock || sessionId !== SESSION_ID) {
+        if (action === 'delete') throw new Error(en ? 'Chat changed. Reopen the history.' : '对话状态已变化，请重新打开历史对话。');
+        return;
+      }
+      let result;
       try {
-        const result = await api('/api/conversations', {
+        result = await api('/api/conversations', {
           method:'POST', headers:{ 'Content-Type':'application/json' },
           body:JSON.stringify({ sessionId, id:item.id, action }),
         });
-        if (action === 'delete') await EduDeviceHistory(location.origin, item.id, { generation:'deleted', messages:[] });
+      } catch (error) {
+        if (action === 'delete') throw error;
+        return flashStatus(error.message);
+      }
+      try {
+        if (action === 'delete') await EduDeviceHistory(location.origin, item.id, { generation:'deleted', messages:[] }).catch(() => {});
         if (sessionId !== SESSION_ID) return;
         if (item.id === sessionId) await selectConversation(result.id);
         else if (action === 'restore') await selectConversation(item.id);
         else await loadConversations();
-        if (action === 'delete') flashStatus(en ? 'Chat deleted' : '对话已删除');
+        if (action === 'delete') {
+          const notice = $('chatNotice');
+          notice.textContent = en ? 'Chat deleted' : '对话已删除';
+          clearTimeout(notice.timer);
+          notice.timer = setTimeout(() => { notice.textContent = ''; }, 2200);
+        }
       } catch (error) { flashStatus(error.message); }
     });
     list.appendChild(row);
@@ -3074,7 +3088,7 @@ window.addEventListener('resize', () => {
 restoreSidebar();
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    if (window.EduOnboarding.isActive()) return; // The tour handles Escape and restores the previous layout.
+    if (e.target.closest?.('.learner-dialog') || window.EduOnboarding.isActive()) return; // The tour handles Escape and restores the previous layout.
     if (!$('confirmOverlay').classList.contains('hidden')) { closeConfirm(false); return; }
     if (!$('llmOverlay').classList.contains('hidden')) { closeLlmCard(); return; }
     if (!$('mistakeOverlay').classList.contains('hidden')) { closeMistakePanel(); return; }
@@ -3609,12 +3623,13 @@ $('homeManageCourses').addEventListener('click', () => window.EduCourseManager?.
 $('composerModelBtn').addEventListener('click', (e) => { e.stopPropagation(); openModelPopover(); });
 $('modelPopoverManageBtn')?.addEventListener('click', () => { closeModelPopover(); openLlmCard(); });
 document.addEventListener('click', (e) => {
+  if (e.target.closest('.learner-dialog')) return;
   if (!$('modelQuickPopover')?.classList.contains('hidden') && !e.target.closest('.composer-model-wrap')) closeModelPopover();
   if (!$('accountPopover')?.classList.contains('hidden') && !e.target.closest('.account-menu-wrap')) closeRailPopovers();
   if (!$('courseMenuPopover')?.classList.contains('hidden') && !e.target.closest('.course-menu-wrap')) closeRailPopovers();
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { closeRailPopovers(); closeModelPopover(); }
+  if (e.key === 'Escape' && !e.target.closest?.('.learner-dialog')) { closeRailPopovers(); closeModelPopover(); }
 });
 $('thinkingToggle').addEventListener('click', () => {
   localStorage.setItem(thinkingKey(), thinkingChoice() ? 'off' : 'on');

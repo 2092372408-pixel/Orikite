@@ -22,6 +22,10 @@ window.renderLearningProfile = function (data, en, save) {
     box.setAttribute('aria-label', title);
     box.innerHTML = `<h2>${title}</h2>${content}`;
     box.onclose = () => box.remove();
+    if (box.querySelector('.level-summary')) {
+      box.classList.add('level-dialog');
+      box.setAttribute('closedby', 'any');
+    }
     box.querySelector('.dismiss').onclick = () => box.close();
     document.body.append(box);
     box.showModal();
@@ -29,16 +33,26 @@ window.renderLearningProfile = function (data, en, save) {
   }
   const { level, points, answered, mastered } = xp;
   const remaining = level * 100 - points;
-  rank.textContent = `Lv.${level} · ${points} ${t('积分', 'XP')} ›`;
+  const meter = `<progress max="100" value="${points % 100}" aria-label="${t('本级进度', 'Level progress')}"></progress>`;
+  const total = `${points} ${t('积分', 'XP')}`;
+  const progressText = rank.closest('#accountPopover') ? `${points % 100} / 100 ${t('积分','XP')}` : total;
+  const next = t(`还差 ${remaining} 分升至 Lv.${level+1}`, `${remaining} XP to Lv.${level+1}`);
+  rank.setAttribute('aria-label', `${t('学习等级','Learning level')} Lv.${level}, ${total}, ${next}`);
+  rank.setAttribute('aria-haspopup', 'dialog');
+  rank.innerHTML = `<span class="rank-line"><strong>Lv.${level}</strong><span>${progressText}</span></span>${meter}`;
   rank.onclick = () => open(t('学习等级', 'Learning level'), `
-    <div class="xp-row"><strong>Lv.${level}</strong>${t(`还差 ${remaining} 分升至`, `${remaining} XP to`)} Lv.${level+1}</div>
-    <progress max="100" value="${points % 100}" aria-label="${t('本级进度', 'Level progress')}"></progress>
-    <p>${t(`累计 ${points} 分，每 100 分升一级。`, `${points} XP earned. Every 100 XP adds a level.`)}</p>
-    <div class="xp-row">${t('首次有效作答', 'First graded answer')}<b>${answered} × 5 = ${answered*5}</b></div>
-    <div class="xp-row">${t('首次掌握', 'First mastery')}<b>${mastered} × 15 = ${mastered*15}</b></div>
-    <p>${t('每个知识点首次提交并完成判分得 5 分，首次复习测验全对再得 15 分。学完并掌握 5 个知识点即可从 Lv.1 升到 Lv.2。', 'Earn 5 XP for the first graded attempt on each topic and 15 more for the first perfect review quiz. Master five topics to reach Lv.2.')}</p>
-    <p>${t('阅读、聊天和重复刷题不计分。等级记录累计学习成果，与 AI 体验额度无关。', 'Reading, chats and repeats earn no XP. Your level tracks learning achievements separately from AI credits.')}</p>
-    <footer><button class="dismiss">${t('知道了', 'Got it')}</button></footer>`);
+    <button class="dismiss level-close" aria-label="${t('关闭','Close')}"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+    <div class="level-summary">
+      <div><strong>Lv.${level}</strong><span>${t('累计','Total')} ${total}</span></div>
+      ${meter}
+      <div><span>${next}</span><span>${points % 100} / 100</span></div>
+    </div>
+    <h3>${t('积分来源', 'How you earned XP')}</h3>
+    <div class="xp-row"><div>${t('首次有效作答', 'First graded answer')}<small>${t('每个知识点首次判分', 'Once per topic')} +5</small></div>
+      <div>${answered * 5} ${t('分','XP')}<small>${t(`${answered} 个知识点`, `${answered} topic${answered === 1 ? '' : 's'}`)}</small></div></div>
+    <div class="xp-row"><div>${t('首次掌握', 'First mastery')}<small>${t('首次复习测验全对', 'First perfect review')} +15</small></div>
+      <div>${mastered * 15} ${t('分','XP')}<small>${t(`${mastered} 个知识点`, `${mastered} topic${mastered === 1 ? '' : 's'}`)}</small></div></div>
+    <p class="level-note">${t('每 100 分升一级。阅读、聊天和重复刷题不加分。积分与 AI 额度独立。','Every 100 XP adds a level. Reading, chatting and repeat attempts earn no XP. AI credits are separate.')}</p>`);
   function refresh() {
     const current = data.studyStatus;
     const active = current?.expiresAt > Date.now();

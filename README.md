@@ -8,11 +8,6 @@
 
 This repository contains the student app, including the web and mobile web interfaces, desktop client and supporting services. The instructor app and internal deployment configuration are separate.
 
-<p align="center">
-  <a href="https://edupilot.online/?lang=en"><img src="docs/screenshots/web/desktop-home-en.png" width="76%" alt="Desktop Web with the current course, next topic and study calendar"></a>
-  <a href="https://edupilot.online/mobile/?lang=en"><img src="docs/screenshots/web/phone-home-en.png" width="21.85%" alt="Mobile Web with Resume practice and My courses"></a>
-</p>
-
 ## Try your first lesson
 
 1. Pick a course card, read a worked example and select **Try the quiz**. Every answer comes with an explanation. Built-in lessons and quizzes need no API key.
@@ -53,37 +48,6 @@ Use **[edupilot.online](https://edupilot.online/?lang=en)** and your original si
 
 </details>
 
-## A look inside
-
-### Desktop Web · [edupilot.online](https://edupilot.online/?lang=en)
-
-| Organize your material | Study a section |
-| --- | --- |
-| ![Review the detected sections and storage choices](docs/screenshots/web/desktop-review-en.png) | ![Read the first section in the course reader](docs/screenshots/web/desktop-reader-en.png) |
-| Check the course title and sections before saving. Choose local storage or encrypted sync. | Read alongside the outline. **Ask about this section** prepares a draft. Review the excerpt before sending it to your provider. |
-
-| Ask your tutor | Check your understanding |
-| --- | --- |
-| ![AI tutor with topic-specific prompts](docs/screenshots/web/desktop-chat-en.png) | ![A Python multiple-choice question with immediate feedback](docs/screenshots/web/desktop-quiz-en.png) |
-| Try “Explain assignment with a real-life example, then ask me one question.” | Use the built-in Python questions and explanations without a key. |
-
-| Explore the map | Plan your review |
-| --- | --- |
-| ![Python prerequisites and the selected concept](docs/screenshots/web/desktop-map-en.png) | ![Learning report showing topic coverage and practice results](docs/screenshots/web/desktop-report-en.png) |
-| Follow prerequisite links in Python or open an imported course’s section outline. | Check topic coverage, mistakes and suggested review tasks. |
-
-### Mobile Web · [edupilot.online/mobile/](https://edupilot.online/mobile/?lang=en)
-
-Open a synced course on the go. The bottom tabs take you to Home, Chat, Practice and Account. Use Account for the study calendar, report, language and API key settings.
-
-| My courses | Resume reading | AI tutor | Practice | Account |
-| --- | --- | --- | --- | --- |
-| ![Synced course](docs/screenshots/web/phone-sync-en.png) | ![Section two on mobile](docs/screenshots/web/phone-reader-en.png) | ![Mobile tutor](docs/screenshots/web/phone-chat-en.png) | ![Answer feedback](docs/screenshots/web/phone-quiz-en.png) | ![Calendar and profile](docs/screenshots/web/phone-profile-en.png) |
-
-Add a study block from Home. Check in to light up today on the calendar and see your streak.
-
-The walkthrough uses a sample account and two browser layouts. The imported notes demonstrate reading and sync. The graded exercises and prerequisite map shown are from the built-in Python course.
-
 ## Connect AI when you need it
 
 Saving or removing a personal key does not switch an active Qwen trial. Choose a chat source explicitly. Course conversion has its own choice of provider.
@@ -106,8 +70,6 @@ Model access depends on the provider, region and account. Orikite sends a short 
 
 <details>
 <summary>See the device and encrypted cloud options</summary>
-
-![The two API key storage choices, with an empty key field](docs/screenshots/web/desktop-keys-en.png)
 
 A device key takes priority in that browser. Removing it reactivates a saved cloud key, if present. Orikite processes the key on the server when verifying it or contacting the provider. To revoke it completely, disable it at the provider.
 

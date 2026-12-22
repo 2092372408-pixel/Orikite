@@ -82,8 +82,7 @@ docs/screenshots/home-mobile.png
 /tests/
 /tools/*
 !/tools/check-desktop-package.js
-!/tools/check-storage-location.cjs
-!/tools/evaluate-memory.cjs
+/server/agent/memory-evaluation.js
 /.private/
 *.bundle
 
@@ -92,9 +91,6 @@ docs/screenshots/home-mobile.png
 !/docs/学生端说明书.md
 !/docs/桌面启动与退出说明.md
 !/docs/安装与数据位置指南.md
-!/docs/screenshots/
-/docs/screenshots/*
-!/docs/screenshots/web/
 !/docs/releases/
 /docs/releases/*
 !/docs/releases/v2.5.1.md

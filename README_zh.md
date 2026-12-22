@@ -8,11 +8,6 @@
 
 本仓库公开 Orikite 的学生端源码，包含网页、移动网页、桌面客户端和配套服务。教师端与公司内部部署配置不在公开范围内。
 
-<p align="center">
-  <a href="https://edupilot.online/?lang=zh"><img src="docs/screenshots/web/desktop-home-zh.png" width="76%" alt="电脑网页版学习主页，显示课程、下一步和学习日历"></a>
-  <a href="https://edupilot.online/mobile/?lang=zh"><img src="docs/screenshots/web/phone-home-zh.png" width="21.85%" alt="手机网页版首页，可继续练习或打开我的课件"></a>
-</p>
-
 ## 先试一节
 
 1. 点首页的课程卡片，读例题，再点「做随堂练习」。每题都能立即看解析。讲义和随堂题无需 API Key。
@@ -53,37 +48,6 @@
 
 </details>
 
-## 学习界面
-
-### 电脑网页版 · [edupilot.online](https://edupilot.online/?lang=zh)
-
-| 把资料整理成课 | 对照讲义学习 |
-| --- | --- |
-| ![确认课件名称、章节和保存方式](docs/screenshots/web/desktop-review-zh.png) | ![在阅读器打开第一节](docs/screenshots/web/desktop-reader-zh.png) |
-| 先核对课程名和拆分出的章节，再决定仅存本机还是加密同步。 | 左侧选章节，右侧看原文。「用本节提问」会先生成草稿，确认发送后才把摘录交给模型服务商。 |
-
-| AI 对话 | 随堂练习 |
-| --- | --- |
-| ![围绕当前知识点提问的 AI 导师页面](docs/screenshots/web/desktop-chat-zh.png) | ![Python 选择题与即时反馈](docs/screenshots/web/desktop-quiz-zh.png) |
-| 试着问「请用生活中的例子解释变量赋值，再出一道题让我试试」。 | 内置 Python 选择题和答题解析无需配置密钥。 |
-
-| 看懂知识之间的联系 | 决定下一步复习什么 |
-| --- | --- |
-| ![Python 知识图谱及选中节点的前置关系](docs/screenshots/web/desktop-map-zh.png) | ![学习报告中的课程覆盖情况与答题记录](docs/screenshots/web/desktop-report-zh.png) |
-| 沿箭头查看 Python 知识点的先修关系。导入的课件可以查看章节结构。 | 对照知识点覆盖情况、错题和复习建议，选择下一项任务。 |
-
-### 手机网页版 · [edupilot.online/mobile/](https://edupilot.online/mobile/?lang=zh)
-
-在首页接着读已同步的课件，用底部导航切换对话和练习。「我的」里可以查看打卡日历和学习报告、切换语言、管理 API Key。
-
-| 我的课件 | 接着读第二节 | AI 对话 | 随堂练习 | 个人中心 |
-| --- | --- | --- | --- | --- |
-| ![云端课件](docs/screenshots/web/phone-sync-zh.png) | ![第二节讲义](docs/screenshots/web/phone-reader-zh.png) | ![手机 AI 对话](docs/screenshots/web/phone-chat-zh.png) | ![答题与解析](docs/screenshots/web/phone-quiz-zh.png) | ![打卡日历与个人中心](docs/screenshots/web/phone-profile-zh.png) |
-
-在首页选好日期，添加一条学习计划。完成后勾选任务，或点「今日打卡」，就能在日历上看到今天的记录。
-
-演示使用示例账号和两种浏览器布局。导入的讲义展示阅读与跨端续学，自动判分的题目和先修关系图来自内置 Python 课程。
-
 ## 按需接入 AI
 
 体验期间，保存或删除个人密钥不会切换对话来源。使用个人密钥前请手动切换。课程转换可单独选择来源。
@@ -106,8 +70,6 @@
 
 <details>
 <summary>查看本机和云端两种保存方式</summary>
-
-![API Key 配置页，密钥输入框为空](docs/screenshots/web/desktop-keys-zh.png)
 
 同一浏览器优先使用本机密钥。移除本机密钥后，如果账号保存了云端密钥，就会恢复使用它。验证与调用模型时，Orikite 服务器会处理密钥。要彻底撤销密钥，请在签发平台停用。
 

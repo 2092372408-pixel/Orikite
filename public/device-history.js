@@ -48,24 +48,59 @@ window.EduChatRow = function (button, archived, en, onAction) {
     control.setAttribute('aria-label', label + ' · ' + button.title);
     control.innerHTML = `<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[action]}"/></svg>`;
     control.onclick = async () => {
-      if (action === 'delete') {
-        const dialog = document.createElement('dialog');
-        dialog.className = 'learner-dialog';
-        dialog.setAttribute('aria-labelledby', 'deleteChatTitle');
-        dialog.innerHTML = `<form method="dialog"><h2 id="deleteChatTitle">${en ? 'Delete chat?' : '删除这条对话？'}</h2>
-          <p class="thread-name"></p><p>${en ? 'This cannot be undone. Other chats and course progress will stay.' : '删除后无法恢复。其他对话、分支和课程进度都会保留。'}</p>
-          <footer><button autofocus value="cancel">${en ? 'Cancel' : '取消'}</button>
-          <button class="danger" value="delete">${en ? 'Delete' : '确认删除'}</button></footer></form>`;
-        dialog.querySelector('.thread-name').textContent = button.title;
-        document.body.append(dialog);
-        dialog.showModal();
-        await new Promise(resolve => dialog.onclose = resolve);
-        dialog.remove();
-        if (dialog.returnValue !== 'delete' || !row.isConnected) return;
-      }
       if (row.inert) return;
-      row.inert = true;
-      try { await onAction(action); } finally { row.inert = false; }
+      if (action !== 'delete') {
+        row.inert = true;
+        try { await onAction(action); } finally { row.inert = false; }
+        return;
+      }
+
+      const dialog = document.createElement('dialog');
+      dialog.className = 'learner-dialog chat-delete';
+      dialog.setAttribute('aria-labelledby', 'deleteChatTitle');
+      dialog.setAttribute('aria-describedby', 'deleteChatInfo');
+      dialog.innerHTML = `<h2 id="deleteChatTitle">${en ? 'Delete this chat?' : '删除这条对话？'}</h2>
+        <div id="deleteChatInfo"><div class="thread-name"><span></span></div>
+        <p>${en ? 'This can’t be undone. Your other chats, branches and course progress will stay.' : '删除后无法恢复。其他对话、分支和课程进度都会保留。'}</p></div>
+        <p role="alert" hidden></p>
+        <footer><button autofocus value="cancel">${en ? 'Cancel' : '取消'}</button>
+        <button class="danger" value="delete">${en ? 'Delete' : '确认删除'}</button></footer>`;
+      dialog.querySelector('.thread-name span').textContent = button.title;
+      const cancel = dialog.querySelector('[value=cancel]');
+      const confirm = dialog.querySelector('[value=delete]');
+      const error = dialog.querySelector('[role=alert]');
+      const list = row.parentElement;
+      const index = Array.from(list.querySelectorAll('.thread-row')).indexOf(row);
+      const trigger = document.activeElement;
+      cancel.onclick = () => dialog.close();
+      dialog.oncancel = event => { if (confirm.disabled) event.preventDefault(); };
+      dialog.setAttribute('closedby', 'any');
+      dialog.onclose = () => {
+        dialog.remove();
+        if (dialog.returnValue !== 'deleted' || trigger?.id === 'deleteCurrentChat') return;
+        const rows = document.getElementById(list.id)?.querySelectorAll('.thread-row');
+        (rows?.[index] || rows?.[rows.length - 1])?.querySelector('button')?.focus({preventScroll:true});
+      };
+      confirm.onclick = async () => {
+        if (confirm.disabled) return;
+        confirm.disabled = cancel.disabled = true;
+        confirm.textContent = en ? 'Deleting…' : '删除中…';
+        error.hidden = true;
+        try {
+          await onAction('delete');
+          dialog.close('deleted');
+        } catch {
+          error.textContent = !navigator.onLine
+            ? (en ? 'You’re offline. Reconnect and try again.' : '当前离线，请连接网络后重试。')
+            : (en ? 'Could not delete this chat. Try again.' : '未能删除这条对话，请重试。');
+          error.hidden = false;
+          confirm.disabled = cancel.disabled = false;
+          confirm.textContent = en ? 'Retry' : '重试';
+          confirm.focus();
+        }
+      };
+      document.body.append(dialog);
+      dialog.showModal();
     };
     actions.append(control);
   }

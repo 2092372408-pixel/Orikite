@@ -57,8 +57,10 @@ if (history) {
     problems.push('Historical publication check failed: ' + error.message);
   }
 }
+// Previously published examples stay in history only. Reject even forced additions to the current tree.
+const localOnly = /^(?:docs\/screenshots\/|tools\/(?:check-storage-location|evaluate-memory)\.cjs$|server\/agent\/memory-evaluation\.js$)/;
 for (const file of files) {
-  if (!approved(file)) {
+  if (!approved(file) || localOnly.test(file)) {
     problems.push('Unapproved publication path: ' + file);
     continue;
   }
