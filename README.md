@@ -4,13 +4,17 @@
   <img src="public/logo-mark.png" alt="Orikite" width="70" />
 </p>
 <h1 align="center">Orikite 知鸢</h1>
-<p align="center">
-  <strong>Turn lecture notes into a course you can read, question and practice.</strong><br />
-  Read the source, explain it in your own words, then test your reasoning on a new problem.
-</p>
-<p align="center"><a href="https://github.com/2092372408-pixel/Orikite/releases/latest">Get the desktop app</a> &nbsp;·&nbsp; <a href="https://edupilot.online/?lang=en">Try online</a> &nbsp;·&nbsp; <a href="https://edupilot.online/edupilot-en.mp4?v=3">48s demo</a> &nbsp;·&nbsp; <a href="https://edupilot.online/mobile/?lang=en">Mobile web</a> &nbsp;·&nbsp; <a href="https://github.com/2092372408-pixel/Orikite/issues/new?template=learning_feedback.yml">Feedback</a></p>
+<p align="center"><strong>Turn lecture notes into a course you can read, question and practice.</strong></p>
 
-[![Orikite on desktop and mobile, signed in to the same demo account and ready to resume the Python lesson on loops](docs/showcase/workspace-en.jpg)](https://edupilot.online/edupilot-en.mp4?v=3)
+<h2 align="center"><a href="https://edupilot.online/?lang=en&amp;lesson=python-intro">Try a free Python lesson →</a></h2>
+<p align="center">
+  Read the lesson, take a quiz and see explanations in your browser. No download or sign-in required.<br />
+  <strong><a href="https://edupilot.online/?lang=en&amp;signin=1">Get 1,000 AI credits on first sign-in</a></strong> · Ask the Qwen tutor with text or a photo. No API key required.
+</p>
+
+<p align="center"><a href="https://github.com/2092372408-pixel/Orikite/releases/latest">Get the desktop app</a> &nbsp;·&nbsp; <a href="https://edupilot.online/edupilot-en.mp4?v=3">48s demo</a> &nbsp;·&nbsp; <a href="https://edupilot.online/mobile/?lang=en">Mobile web</a> &nbsp;·&nbsp; <a href="https://github.com/2092372408-pixel/Orikite/issues/new?template=learning_feedback.yml">Feedback</a></p>
+
+[![Orikite on desktop and mobile, signed in to the same demo account and ready to resume the Python lesson on loops](docs/showcase/workspace-en.jpg)](https://edupilot.online/?lang=en&lesson=python-intro)
 
 <p align="center"><b>13 bilingual courses</b>　·　63 lessons　·　127 questions　·　Windows and macOS</p>
 
@@ -103,11 +107,11 @@ Local diagnostics cover Python conditions, loop boundaries and function returns.
 
 ## AI on the hosted site
 
-Sign in to choose trial access or your own API key. Saving a key keeps your current chat selection.
+[Sign in](https://edupilot.online/?lang=en&signin=1), open **Model settings** and choose **Use trial** to ask Qwen a question. Saving a personal key keeps your current chat selection.
 
 | Feature | How usage works |
 | --- | --- |
-| Qwen3.7-Flash tutor | Each account receives **1,000 credits** once. Usage draws down this balance. Attach one photo or screenshot per turn. Images stay out of chat history. |
+| Qwen3.7-Flash tutor | Each account receives **1,000 AI credits** once. Usage draws down this balance. Attach one photo or screenshot per turn. Images stay out of chat history. |
 | AI course outlines | **5 full courses** separately. Each successful conversion counts once, regardless of lesson count. |
 | Practice hints and quick follow-ups | Free Flint via OpenRouter uses no tutor credits. Clear these temporary chats at any time. |
 

@@ -4,13 +4,17 @@
   <img src="public/logo-mark.png" alt="Orikite" width="70" />
 </p>
 <h1 align="center">Orikite 知鸢</h1>
-<p align="center">
-  <strong>把讲义变成一门能读、能问、能练的课。</strong><br />
-  从课件原文出发，用自己的话回答，再用一道新题检验理解。
-</p>
-<p align="center"><a href="https://github.com/2092372408-pixel/Orikite/releases/latest">下载桌面版</a> &nbsp;·&nbsp; <a href="https://edupilot.online/?lang=zh">在线试学</a> &nbsp;·&nbsp; <a href="https://edupilot.online/edupilot-zh.mp4?v=3">48 秒演示</a> &nbsp;·&nbsp; <a href="https://edupilot.online/mobile/?lang=zh">手机网页版</a> &nbsp;·&nbsp; <a href="https://github.com/2092372408-pixel/Orikite/issues/new?template=learning_feedback.yml">反馈</a></p>
+<p align="center"><strong>把讲义变成一门能读、能问、能练的课。</strong></p>
 
-[![同一示例账号登录后的 Orikite 电脑与手机主页，两端都可以从 Python 循环继续学习](docs/showcase/workspace-zh.jpg)](https://edupilot.online/edupilot-zh.mp4?v=3)
+<h2 align="center"><a href="https://edupilot.online/?lang=zh&amp;lesson=python-intro">免费体验 Python 第一课 →</a></h2>
+<p align="center">
+  直接在浏览器里读讲义、做练习、看解析，无需安装或登录。<br />
+  <strong><a href="https://edupilot.online/?lang=zh&amp;signin=1">首次登录即赠 1,000 AI credits</a></strong> · 用文字或图片向 Qwen 导师提问，无需 API Key。
+</p>
+
+<p align="center"><a href="https://github.com/2092372408-pixel/Orikite/releases/latest">下载桌面版</a> &nbsp;·&nbsp; <a href="https://edupilot.online/edupilot-zh.mp4?v=3">48 秒演示</a> &nbsp;·&nbsp; <a href="https://edupilot.online/mobile/?lang=zh">手机网页版</a> &nbsp;·&nbsp; <a href="https://github.com/2092372408-pixel/Orikite/issues/new?template=learning_feedback.yml">反馈</a></p>
+
+[![同一示例账号登录后的 Orikite 电脑与手机主页，两端都可以从 Python 循环继续学习](docs/showcase/workspace-zh.jpg)](https://edupilot.online/?lang=zh&lesson=python-intro)
 
 <p align="center"><b>13 门双语课程</b>　·　63 节讲义　·　127 道练习　·　Windows 与 macOS 桌面应用</p>
 
@@ -90,11 +94,11 @@ Electron 应用，保留已有课程和设置，不启动网页版，不索取�
 
 ## 官网 AI 体验
 
-登录后可选择体验额度或个人密钥。保存密钥不会自动切换对话来源。
+[登录官网](https://edupilot.online/?lang=zh&signin=1)后，在「模型设置」中点「使用体验额度」，即可向 Qwen 提问。保存个人密钥不会自动切换对话来源。
 
 | 功能 | 用量规则 |
 | --- | --- |
-| Qwen3.7-Flash 图文导师 | 每个账号一次性 **1,000 credits**，按用量扣除。每轮可附一张照片或截图，原图不写入历史。 |
+| Qwen3.7-Flash 图文导师 | 每个账号一次性 **1,000 AI credits**，按用量扣除。每轮可附一张照片或截图，原图不写入历史。 |
 | AI 整理课程 | 另赠 **5 门**完整课程，按成功转换的课程计数，与小节数无关。 |
 | 练习小助手与局部追问 | 使用 OpenRouter 免费模型 Flint，不扣导师 credits，临时对话可清空。 |
 
