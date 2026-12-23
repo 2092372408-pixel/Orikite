@@ -38,6 +38,14 @@ function database() {
   }
   return db;
 }
+function chatPaused(site) {
+  return site.get(chatPool.id).used >= chatPool.limit - 4096*20;
+}
+function welcomeCredits() {
+  if (!enabled()) return 0;
+  const site = database().prepare('SELECT used FROM qwen_site WHERE id=?');
+  return chatPaused(site) ? 0 : creditsTotal;
+}
 function status(uid, includeIds = false) {
   if (!enabled()) return null;
   const db = database();
@@ -47,7 +55,7 @@ function status(uid, includeIds = false) {
   return { model:config.LLM_MODEL, images:true, creditsTotal, credits:Math.max(0, (2*yuan-spent)/credit), courses:Math.max(0, 5-courses.length),
     ...(includeIds && {converted:courses.filter(c=>c.done).map(c=>c.id)}),
     coursesPaused:site.get(coursePool.id).used >= coursePool.limit - (4096*80 + 4096*200),
-    paused:site.get(chatPool.id).used >= chatPool.limit - 4096*20 };
+    paused:chatPaused(site) };
 }
 
 // The web composer re-encodes a single image. Never accept remote URLs or file references.
@@ -197,4 +205,4 @@ async function generate(sections, sponsor) {
   });
 }
 
-module.exports = { status, config, endpoint, send, convert, validateImage };
+module.exports = { status, welcomeCredits, config, endpoint, send, convert, validateImage };

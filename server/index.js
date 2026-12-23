@@ -753,6 +753,7 @@ const server = http.createServer((req, res) => locale.runRequest(req, async () =
         loggedIn,
         standaloneMode: !cloud && !loggedIn,
         guestMode: cloud && !user,
+        welcomeCredits: cloud && !authInfo.user ? require('./agent/qwen-trial').welcomeCredits() : 0,
         cloudSyncEnabled: loggedIn,
         currentSessionId: authInfo.sessionId || null,
         personalModel: storage.cloud ? personalModel.status(authInfo) : null,

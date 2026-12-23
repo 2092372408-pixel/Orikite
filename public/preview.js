@@ -23,7 +23,7 @@ window.EduPreview = (() => {
     ['account', t('我的','Me'), 'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 1 1 16 0'],
   ];
   const topics = [t('变量与基本类型','Variables and types'), t('条件判断','Conditions'), t('循环与迭代','Loops'), t('函数与作用域','Functions and scope')];
-  function sample(page, assets) {
+  function sample(page, assets, offer) {
     switch (page) {
       case 'chat': return `<h1>${t('AI 对话','Tutor chat')}</h1><div class="pv-card pv-chat"><small>Skill · ${t('换种讲法','Explain it again')}</small>
         <p>${t('为什么样本越大，调查不一定越准？','Why can a survey be misleading even with a large sample?')}</p>
@@ -42,7 +42,7 @@ window.EduPreview = (() => {
         <div class="trial-links"><button type="button" data-start-study>${t('免费试学','Try a lesson')} →</button>
         ${assets === '/' ? `<button type="button" data-play-demo>${t('看 48 秒演示','48-second demo')}</button>` : ''}
         <a href="https://github.com/2092372408-pixel/Orikite" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
-        <small class="trial-note">${t('免登录试学。登录后可体验 Qwen 或使用个人密钥。','Try lessons as a guest. Sign in to try Qwen or use your own key.')}</small></div>
+        <small class="trial-note">${t('免登录试学','No sign-in needed')}${offer ? ` · <a data-offer href="?lang=${t('zh','en')}&amp;signin=1"><strong>${offer}</strong></a>` : ''}</small></div>
         <div class="pv-figure" aria-hidden="true"></div></div>
         <div class="discover"></div>
         ${assets === '/' ? `<h2 id="demoTitle">${t('48 秒了解 Orikite','Orikite in 48 seconds')}</h2>
@@ -78,9 +78,11 @@ window.EduPreview = (() => {
       });
       active = page;
       root.querySelectorAll('[data-preview]').forEach(btn => btn.setAttribute('aria-current', btn.dataset.preview === page ? 'page' : 'false'));
-      root.querySelector('article').innerHTML = sample(page, assets);
+      root.querySelector('article').innerHTML = sample(page, assets, EduStart.welcomeOffer(auth, language));
       const start = root.querySelector('[data-start-study]');
       if (start) start.onclick = () => OrikiteStudy.open('python-intro');
+      const offer = root.querySelector('[data-offer]');
+      if (offer) offer.onclick = e => { e.preventDefault(); EduStart.welcome(); };
       const play = root.querySelector('[data-play-demo]');
       if (play) play.onclick = () => {
         const video = root.querySelector('#demo');

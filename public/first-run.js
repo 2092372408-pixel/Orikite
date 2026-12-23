@@ -77,21 +77,28 @@ window.EduStart = (() => {
     dialog.setAttribute('aria-busy', String(value));
   }
 
+  function welcomeOffer(account, language) {
+    if (!account?.guestMode || !(account.welcomeCredits > 0)) return '';
+    const credits = Number(account.welcomeCredits).toLocaleString('en-US') + ' AI credits';
+    return language === 'en' ? 'Get ' + credits + ' on first sign-in' : '首次登录即赠 ' + credits;
+  }
   function welcome() {
+    const offer = welcomeOffer(auth, options.language());
     settingsOnly = false;
     step = 'welcome';
     const available = (auth.oauthProviders || []).filter(p => p.enabled && Object.hasOwn(services, p.id));
     const providers = available.map(p => `<button class="intro-provider" type="button" data-signin="${p.id}"><span class="intro-icon ${p.id}" aria-hidden="true">${p.id === 'google' ? 'G' : ''}</span>${t('使用 ' + services[p.id] + ' 继续', 'Continue with ' + services[p.id])}</button>`).join('');
     const password = auth.socialOnly ? '' : `<button class="intro-provider" id="introAccount">${t('登录或注册', 'Sign in or sign up')}</button>`;
     show(t('欢迎使用 Orikite', 'Welcome to Orikite'),
-      t('练习、AI 对话和学习报告，登录后跨端续学。', 'Practice, ask your AI tutor and explore your map. Sign in to resume across devices.'),
+      offer ? '<strong>' + offer + '</strong><br>' + t('用文字或图片向 Qwen 导师提问，无需 API Key。', 'Ask Qwen with text or a photo. No API key needed.')
+        : t('练习、AI 对话和学习报告，登录后跨端续学。', 'Practice, ask your AI tutor and explore your map. Sign in to resume across devices.'),
       `${auth.inviteRequired ? `<label>${t('邀请码','Invitation code')}<input id="introInvite" autocomplete="off"></label>` : ''}
       <div class="intro-options">${providers}${password}</div>
       <p class="intro-note">${available.length ? t('首次登录自动注册。换设备请用同一平台和账号。', 'Your first sign-in creates an account. Use the same provider and account on every device.') : auth.socialOnly ? t('登录暂不可用，仍可浏览示例页面。','Sign-in is unavailable. You can still preview the app.') : ''}</p>
       <div class="intro-or">${t('或', 'or')}</div>
       <button class="intro-primary" id="introGuest">${t('先看看页面', 'Preview Orikite')}</button>
       ${options.playDemo ? `<button type="button" class="intro-text" id="introDemo">${t('▶ 观看操作演示 · 48 秒','▶ Watch the 48-second demo')}</button>` : ''}
-      <p class="intro-note">${t('免登录体验内置课程和练习。登录后可保存新作答，可体验 Qwen 或使用个人密钥。', 'Try lessons and quizzes as a guest. Sign in to save new answers. Try Qwen or use your own API key.')}</p>
+      <p class="intro-note">${t('免登录试学，登录后可同步进度。也可使用自己的 API Key。', 'Try lessons as a guest. Sign in to sync progress or use your own API key.')}</p>
       <div class="intro-info"><a href="${options.nativeLogin ? options.origin : ''}/privacy.html" target="_blank" rel="noopener noreferrer">${t('隐私政策','Privacy')}</a>
       <a href="${options.nativeLogin ? options.origin : ''}/terms.html" target="_blank" rel="noopener noreferrer">${t('服务条款','Terms')}</a></div>`);
     find('introGuest').onclick = finish;
@@ -417,7 +424,7 @@ window.EduStart = (() => {
     const info = auth?.personalModel;
     return info?.required && (info.reselect || (!info.provider && !info.trialActive));
   }
-  return { modelName, logo, init, welcome, async model() {
+  return { modelName, logo, init, welcome, welcomeOffer, async model() {
     if (auth?.personalModel) await EduKeys.refresh();
     model();
   }, async tour() {
