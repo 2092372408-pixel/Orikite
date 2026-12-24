@@ -4,7 +4,12 @@
   <img src="public/logo-mark.png" alt="Orikite" width="70" />
 </p>
 <h1 align="center">Orikite 知鸢</h1>
-<p align="center"><strong>Turn lecture notes into a course you can read, question and practice.</strong></p>
+<p align="center"><strong>Turn your PDFs and slides into a course. Your AI tutor remembers where you left off.</strong></p>
+
+<p align="center">
+  <strong>210+</strong> registered learners &nbsp; · &nbsp; <strong>1,200+</strong> AI tutor interactions &nbsp; · &nbsp; <a href="https://tagindex.cn/tools/orikite/"><strong>★ 4/5</strong> on TagIndex</a><br />
+  <sub>Orikite platform totals as of December 24, 2026 &nbsp; · &nbsp; <a href="#listings">8 community listings ↓</a></sub>
+</p>
 
 <h2 align="center"><a href="https://edupilot.online/?lang=en&amp;lesson=python-intro">Try a free Python lesson →</a></h2>
 <p align="center">
@@ -17,6 +22,19 @@
 [![Orikite on desktop and mobile, signed in to the same demo account and ready to resume the Python lesson on loops](docs/showcase/workspace-en.jpg)](https://edupilot.online/?lang=en&lesson=python-intro)
 
 <p align="center"><b>13 bilingual courses</b>　·　63 lessons　·　127 questions　·　Windows and macOS</p>
+
+<h3 align="center"><a name="listings"></a>Community listings</h3>
+
+<p align="center">
+  <a href="https://github.com/buttercannfly/awesome-ai-agents/blob/38b93091d469bbf22376f40c3661a925d557da43/README.md?plain=1#L158">Awesome AI Agents</a> &nbsp; · &nbsp;
+  <a href="https://github.com/1c7/chinese-independent-developer/blob/d21a0d9d258898c2b76a88f2e03ef248a96593e2/README.md?plain=1#L114">Chinese Indie Developers</a> &nbsp; · &nbsp;
+  <a href="https://github.com/ai919/Awesome-ChatGPT/blob/ada7d596df22a7dcfa2837b298de192a85703935/README.md?plain=1#L172">Awesome ChatGPT</a> &nbsp; · &nbsp;
+  <a href="https://github.com/DevEloLin/chinese-indie-vibe-coding/blob/9a38a398b2d58064347dbddf1a89133b584c038a/README.md?plain=1#L125">Chinese Indie Vibe Coding</a><br />
+  <a href="https://ai-framework.io/tool/orikite">AI Framework</a> &nbsp; · &nbsp;
+  <a href="https://tagindex.cn/tools/orikite/">TagIndex</a> &nbsp; · &nbsp;
+  <a href="https://index.percall.dev/l/orikite.html">AI Product Index</a> &nbsp; · &nbsp;
+  <a href="https://agents-launch.lovable.app/agents/orikite">AgentLaunch</a>
+</p>
 
 ## Get the desktop app
 

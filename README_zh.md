@@ -4,7 +4,12 @@
   <img src="public/logo-mark.png" alt="Orikite" width="70" />
 </p>
 <h1 align="center">Orikite 知鸢</h1>
-<p align="center"><strong>把讲义变成一门能读、能问、能练的课。</strong></p>
+<p align="center"><strong>把自己的讲义和课件变成一门课。每次回来，AI 导师都记得你学到了哪里。</strong></p>
+
+<p align="center">
+  <strong>210+</strong> 位注册用户 &nbsp; · &nbsp; <strong>1,200+</strong> 次 AI 导师互动 &nbsp; · &nbsp; <a href="https://tagindex.cn/tools/orikite/"><strong>★ 4/5</strong> TagIndex 站内评分</a><br />
+  <sub>Orikite 后台累计数据 · 截至 2026 年 12 月 24 日 &nbsp; · &nbsp; <a href="#listings">查看 8 个收录条目 ↓</a></sub>
+</p>
 
 <h2 align="center"><a href="https://edupilot.online/?lang=zh&amp;lesson=python-intro">免费体验 Python 第一课 →</a></h2>
 <p align="center">
@@ -17,6 +22,19 @@
 [![同一示例账号登录后的 Orikite 电脑与手机主页，两端都可以从 Python 循环继续学习](docs/showcase/workspace-zh.jpg)](https://edupilot.online/?lang=zh&lesson=python-intro)
 
 <p align="center"><b>13 门双语课程</b>　·　63 节讲义　·　127 道练习　·　Windows 与 macOS 桌面应用</p>
+
+<h3 align="center"><a name="listings"></a>社区收录</h3>
+
+<p align="center">
+  <a href="https://github.com/1c7/chinese-independent-developer/blob/d21a0d9d258898c2b76a88f2e03ef248a96593e2/README.md?plain=1#L114">中国独立开发者项目列表</a> &nbsp; · &nbsp;
+  <a href="https://github.com/buttercannfly/awesome-ai-agents/blob/38b93091d469bbf22376f40c3661a925d557da43/README.md?plain=1#L158">Awesome AI Agents</a> &nbsp; · &nbsp;
+  <a href="https://github.com/ai919/Awesome-ChatGPT/blob/ada7d596df22a7dcfa2837b298de192a85703935/README.md?plain=1#L172">Awesome ChatGPT 中文全指南</a> &nbsp; · &nbsp;
+  <a href="https://github.com/DevEloLin/chinese-indie-vibe-coding/blob/9a38a398b2d58064347dbddf1a89133b584c038a/README.md?plain=1#L125">中文 Vibe Coding 作品集</a><br />
+  <a href="https://ai-framework.io/tool/orikite">AI Framework</a> &nbsp; · &nbsp;
+  <a href="https://tagindex.cn/tools/orikite/">TagIndex</a> &nbsp; · &nbsp;
+  <a href="https://index.percall.dev/l/orikite.html">AI Product Index</a> &nbsp; · &nbsp;
+  <a href="https://agents-launch.lovable.app/agents/orikite">AgentLaunch</a>
+</p>
 
 ## 下载桌面版
 
