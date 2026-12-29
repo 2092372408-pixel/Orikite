@@ -4,22 +4,24 @@
   <img src="public/logo-mark.png" alt="Orikite" width="70" />
 </p>
 <h1 align="center">Orikite 知鸢</h1>
-<p align="center"><strong>Turn your PDFs and slides into a course. Your AI tutor remembers where you left off.</strong></p>
+<p align="center"><strong>Upload your notes or slides. Orikite turns them into a course, explains each chapter and keeps track of your progress and mistakes.</strong></p>
 
 <p align="center">
   <strong>210+</strong> registered learners &nbsp; · &nbsp; <strong>1,200+</strong> AI tutor interactions &nbsp; · &nbsp; <a href="https://tagindex.cn/tools/orikite/"><strong>★ 4/5</strong> on TagIndex</a><br />
   <sub>Orikite platform totals as of December 24, 2026 &nbsp; · &nbsp; <a href="#listings">8 community listings ↓</a></sub>
 </p>
 
-<h2 align="center"><a href="https://edupilot.online/?lang=en&amp;lesson=python-intro">Try a free Python lesson →</a></h2>
+<h2 align="center"><a href="https://edupilot.online/?lang=en&amp;signin=1">Try the Orikite study agent with your own materials →</a></h2>
 <p align="center">
-  Read the lesson, take a quiz and see explanations in your browser. No download or sign-in required.<br />
-  <strong><a href="https://edupilot.online/?lang=en&amp;signin=1">Get 1,000 AI credits on first sign-in</a></strong> · Ask the Qwen tutor with text or a photo. No API key required.
+  <strong>Get 1,000 AI credits on first sign-in</strong> · No API key needed for the trial. Site-wide limits apply.<br />
+  Sign in, open <b>My courses</b> and choose a PDF or slide deck. Try asking “Give me one hint, then wait for my answer.”
 </p>
 
-<p align="center"><a href="https://github.com/2092372408-pixel/Orikite/releases/latest">Get the desktop app</a> &nbsp;·&nbsp; <a href="https://edupilot.online/edupilot-en.mp4?v=3">48s demo</a> &nbsp;·&nbsp; <a href="https://edupilot.online/mobile/?lang=en">Mobile web</a> &nbsp;·&nbsp; <a href="https://github.com/2092372408-pixel/Orikite/issues/new?template=learning_feedback.yml">Feedback</a></p>
+<p align="center"><a href="https://edupilot.online/edupilot-en.mp4?v=3">Watch the 48s demo</a> &nbsp;·&nbsp; <a href="https://github.com/2092372408-pixel/Orikite/issues/2">Join the 200-developer trial</a> &nbsp;·&nbsp; <a href="https://edupilot.online/?lang=en&amp;lesson=python-intro">Preview Python without signing in</a></p>
 
-[![Orikite on desktop and mobile, signed in to the same demo account and ready to resume the Python lesson on loops](docs/showcase/workspace-en.jpg)](https://edupilot.online/?lang=en&lesson=python-intro)
+<p align="center"><a href="https://github.com/2092372408-pixel/Orikite/releases/latest">Get the desktop app</a> &nbsp;·&nbsp; <a href="https://edupilot.online/mobile/?lang=en">Mobile web</a> &nbsp;·&nbsp; <a href="https://github.com/2092372408-pixel/Orikite/issues/new?template=learning_feedback.yml">Feedback</a></p>
+
+[![Orikite on desktop and mobile, signed in to the same demo account and ready to resume the Python lesson on loops](docs/showcase/workspace-en.jpg)](https://edupilot.online/?lang=en&signin=1)
 
 <p align="center"><b>13 bilingual courses</b>　·　63 lessons　·　127 questions　·　Windows and macOS</p>
 

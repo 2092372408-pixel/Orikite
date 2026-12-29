@@ -4,22 +4,24 @@
   <img src="public/logo-mark.png" alt="Orikite" width="70" />
 </p>
 <h1 align="center">Orikite 知鸢</h1>
-<p align="center"><strong>把自己的讲义和课件变成一门课。每次回来，AI 导师都记得你学到了哪里。</strong></p>
+<p align="center"><strong>上传讲义或课件，Orikite 学习 Agent 会按章节讲解，陪你练习，记住每门课的进度和错题。</strong></p>
 
 <p align="center">
   <strong>210+</strong> 位注册用户 &nbsp; · &nbsp; <strong>1,200+</strong> 次 AI 导师互动 &nbsp; · &nbsp; <a href="https://tagindex.cn/tools/orikite/"><strong>★ 4/5</strong> TagIndex 站内评分</a><br />
   <sub>Orikite 后台累计数据 · 截至 2026 年 12 月 24 日 &nbsp; · &nbsp; <a href="#listings">查看 8 个收录条目 ↓</a></sub>
 </p>
 
-<h2 align="center"><a href="https://edupilot.online/?lang=zh&amp;lesson=python-intro">免费体验 Python 第一课 →</a></h2>
+<h2 align="center"><a href="https://edupilot.online/?lang=zh&amp;signin=1">用自己的课件试用 Orikite 学习 Agent →</a></h2>
 <p align="center">
-  直接在浏览器里读讲义、做练习、看解析，无需安装或登录。<br />
-  <strong><a href="https://edupilot.online/?lang=zh&amp;signin=1">首次登录即赠 1,000 AI credits</a></strong> · 用文字或图片向 Qwen 导师提问，无需 API Key。
+  <strong>首次登录赠送 1,000 AI credits</strong> · 无需自备 API Key，体验受全站额度上限约束。<br />
+  登录后打开「我的课件」，选择 PDF 或幻灯片。试着问「这一节先给我一个提示，等我答完再讲解。」
 </p>
 
-<p align="center"><a href="https://github.com/2092372408-pixel/Orikite/releases/latest">下载桌面版</a> &nbsp;·&nbsp; <a href="https://edupilot.online/edupilot-zh.mp4?v=3">48 秒演示</a> &nbsp;·&nbsp; <a href="https://edupilot.online/mobile/?lang=zh">手机网页版</a> &nbsp;·&nbsp; <a href="https://github.com/2092372408-pixel/Orikite/issues/new?template=learning_feedback.yml">反馈</a></p>
+<p align="center"><a href="https://edupilot.online/edupilot-zh.mp4?v=3">看 48 秒演示</a> &nbsp;·&nbsp; <a href="https://github.com/2092372408-pixel/Orikite/issues/2">招募 200 位开发者试用共创</a> &nbsp;·&nbsp; <a href="https://edupilot.online/?lang=zh&amp;lesson=python-intro">免登录试学 Python</a></p>
 
-[![同一示例账号登录后的 Orikite 电脑与手机主页，两端都可以从 Python 循环继续学习](docs/showcase/workspace-zh.jpg)](https://edupilot.online/?lang=zh&lesson=python-intro)
+<p align="center"><a href="https://github.com/2092372408-pixel/Orikite/releases/latest">下载桌面版</a> &nbsp;·&nbsp; <a href="https://edupilot.online/mobile/?lang=zh">手机网页版</a> &nbsp;·&nbsp; <a href="https://github.com/2092372408-pixel/Orikite/issues/new?template=learning_feedback.yml">反馈</a></p>
+
+[![同一示例账号登录后的 Orikite 电脑与手机主页，两端都可以从 Python 循环继续学习](docs/showcase/workspace-zh.jpg)](https://edupilot.online/?lang=zh&signin=1)
 
 <p align="center"><b>13 门双语课程</b>　·　63 节讲义　·　127 道练习　·　Windows 与 macOS 桌面应用</p>
 
