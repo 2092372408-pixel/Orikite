@@ -1,3 +1,4 @@
 # Optional Python features used by document upload and local vector search.
-fastembed==0.8.0
+fastembed==0.9.1
+pillow==13.0.0
 markitdown[pdf,docx,pptx]==0.1.7

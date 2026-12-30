@@ -25,7 +25,8 @@ The offline getting-started tour bundles Driver.js 1.9.0 (MIT) in `public/vendor
 
 The Docker image adds these Python packages:
 
-- `fastembed==0.8.0`: Apache-2.0
+- `fastembed==0.9.1` (Apache-2.0)
+- `pillow==13.0.0` (MIT-CMU)
 - `markitdown==0.1.7`: MIT
 
 The `fastembed` model is downloaded at runtime when local vector search is first used. Model weights have their own license and terms; verify the selected model license before redistributing a pre-populated model cache or a derivative service.
