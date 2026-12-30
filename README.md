@@ -21,7 +21,7 @@
 
 <p align="center"><a href="https://github.com/2092372408-pixel/Orikite/releases/latest">Get the desktop app</a> &nbsp;·&nbsp; <a href="https://edupilot.online/mobile/?lang=en">Mobile web</a> &nbsp;·&nbsp; <a href="https://github.com/2092372408-pixel/Orikite/issues/new?template=learning_feedback.yml">Feedback</a></p>
 
-**Developer / Engineering Evidence** · [Code map and benchmark](engineering/BENCHMARK.md) · [Regression tests](engineering/public.test.cjs) · [CI runs](https://github.com/2092372408-pixel/Orikite/actions/workflows/ci.yml) · [Changelog](CHANGELOG.md)
+[Developer / Engineering Evidence](#engineering-evidence) · [Changelog](CHANGELOG.md)
 
 [![Orikite on desktop and mobile, signed in to the same demo account and ready to resume the Python lesson on loops](docs/showcase/workspace-en.jpg)](https://edupilot.online/?lang=en&signin=1)
 
@@ -197,6 +197,21 @@ Use **[edupilot.online](https://edupilot.online/?lang=en)** and your original si
 </details>
 
 [Privacy policy](https://edupilot.online/privacy.html?lang=en) · [Terms of service](https://edupilot.online/terms.html?lang=en) · [Report a problem](https://github.com/2092372408-pixel/Orikite/issues)
+
+## Engineering evidence
+
+Does a hint change how a correct answer counts? The [public regression suite](engineering/public.test.cjs) runs the same verified solution twice, changing only the hint count. The [grading rules](server/harness/engine.py) must count only the unaided attempt as independent.
+
+| What we test | How we check it |
+| --- | --- |
+| [Agent execution](server/harness/runtime.js) | Replay a request and verify the original result is reused. Change the input under the same ID and require a conflict. |
+| [Memory isolation](server/store/memoryStore.js) | Write identical terms into different learners’ chats in an in-memory database. Check the exact sessions returned and the origin of cross-course memories. |
+| [Retrieval and citations](server/agent/grounding.js) | Simulate a failed query rewrite, check lesson boundaries and reject quotes that drop a negation or truncate a number. |
+| [Desktop builds](.github/workflows/desktop-release.yml) | Launch the packaged app on Windows x64, Mac Intel and Apple Silicon. Check image previews, recovery and saved progress. |
+
+[15 of 15 regression checks passed](https://github.com/2092372408-pixel/Orikite/actions/runs/52772294629) · [All three desktop builds passed](https://github.com/2092372408-pixel/Orikite/actions/runs/52772294649) · [Latest CI](https://github.com/2092372408-pixel/Orikite/actions/workflows/ci.yml)
+
+Run `npm ci --ignore-scripts` and `npm run test:public` with Node.js and Python. The tests use synthetic inputs and need no API key. The [retrieval report](engineering/BENCHMARK.md) tracks passage ranks for 24 fixed questions. It measures one stage of retrieval, so it cannot tell you how often the tutor answers correctly.
 
 ## Project and license
 

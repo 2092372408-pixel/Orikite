@@ -21,7 +21,7 @@
 
 <p align="center"><a href="https://github.com/2092372408-pixel/Orikite/releases/latest">下载桌面版</a> &nbsp;·&nbsp; <a href="https://edupilot.online/mobile/?lang=zh">手机网页版</a> &nbsp;·&nbsp; <a href="https://github.com/2092372408-pixel/Orikite/issues/new?template=learning_feedback.yml">反馈</a></p>
 
-**开发者 / 工程验证** · [核心代码与基准报告](engineering/BENCHMARK.md) · [回归测试](engineering/public.test.cjs) · [CI 运行记录](https://github.com/2092372408-pixel/Orikite/actions/workflows/ci.yml) · [版本记录](CHANGELOG.md)
+[开发者 / 工程验证](#工程验证) · [版本记录](CHANGELOG.md)
 
 [![同一示例账号登录后的 Orikite 电脑与手机主页，两端都可以从 Python 循环继续学习](docs/showcase/workspace-zh.jpg)](https://edupilot.online/?lang=zh&signin=1)
 
@@ -184,6 +184,21 @@ Electron 应用，保留已有课程和设置，不启动网页版，不索取�
 </details>
 
 [隐私政策](https://edupilot.online/privacy.html?lang=zh) · [服务条款](https://edupilot.online/terms.html?lang=zh) · [反馈问题](https://github.com/2092372408-pixel/Orikite/issues)
+
+## 工程验证
+
+学生看过提示再答对，还能算独立完成吗？[公开回归测试](engineering/public.test.cjs)把同一份已验证通过的作答交给[判分规则](server/harness/engine.py)两次，只改变提示次数。只有未使用提示的那次才能计入独立完成。
+
+| 验证对象 | 测试方法 |
+| --- | --- |
+| [Agent 执行](server/harness/runtime.js) | 重发同一请求，检查是否复用原结果。保留请求编号、改变输入，确认系统拒绝冲突请求。 |
+| [记忆隔离](server/store/memoryStore.js) | 在内存数据库中给不同学生的对话写入相同关键词，核对返回的会话编号和跨课程记忆来源。 |
+| [检索与引用](server/agent/grounding.js) | 模拟查询改写失败，检查检索是否限定在指定知识点，并验证系统能拒绝删掉否定词或截断数字的引用。 |
+| [桌面安装包](.github/workflows/desktop-release.yml) | 分别启动 Windows x64、Intel Mac 和 Apple Silicon Mac 的打包应用，检查图片预览、异常恢复和学习进度保存。 |
+
+[15 项回归测试全部通过](https://github.com/2092372408-pixel/Orikite/actions/runs/52772294629) · [三端打包验证全部通过](https://github.com/2092372408-pixel/Orikite/actions/runs/52772294649) · [最新 CI 记录](https://github.com/2092372408-pixel/Orikite/actions/workflows/ci.yml)
+
+安装 Node.js 和 Python 后，依次运行 `npm ci --ignore-scripts` 和 `npm run test:public` 即可复现。测试使用合成样例，无需 API 密钥。[检索报告](engineering/BENCHMARK.md)记录了 24 个固定问题的教材片段排名，仅衡量检索环节，不能据此推算 AI 导师的回答准确率。
 
 ## 项目与许可
 

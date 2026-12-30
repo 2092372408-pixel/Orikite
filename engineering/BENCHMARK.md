@@ -1,6 +1,4 @@
-# Engineering evidence · Python retrieval v1
-
-**Can a learner find the relevant passage in the first three results?** On 24 hand-written questions, BM25 found 21 targets and token overlap found 19. The two extra hits were the float conversion and the age interval examples.
+# Engineering evidence · Offline regression tests
 
 | Area | Implementation | What the [public tests](public.test.cjs) check |
 | --- | --- | --- |
@@ -21,7 +19,11 @@ npm run benchmark:public
 
 [CI runs](https://github.com/2092372408-pixel/Orikite/actions/workflows/ci.yml) execute the same tests on pull requests and pushes to master. The suite uses in-memory SQLite, an empty course directory and synthetic inputs. Only the rewrite and conflict tests supply scripted model responses. No API key is needed.
 
-## Method
+## Python retrieval v1 · Lexical fallback
+
+On 24 hand-written questions, BM25 found 21 targets in the first three results and token overlap found 19. The two extra hits were the float conversion and the age interval examples.
+
+The [tutor's search tool](../server/agent/tools.js) can expand a question, combine lexical and vector results, then rerank a wider candidate set. This comparison isolates lexical ranking so CI can reproduce every result offline. Each question has one designated passage. A useful neighboring passage earns no credit.
 
 - **Reference** · Orikite 2.6.0 source at [b003610](https://github.com/2092372408-pixel/Orikite/tree/b0036105cc4e19079ba92185358fe573edf237f7), [22 Python passages](../data/kb/chunks/python-intro/chunks.json). Run the scripts from the same revision as this report.
 - **Model** · Production lexical BM25 (`k1 = 1.5`, `b = 0.75`). No embedding model, LLM, reranker or query expansion participates in the benchmark.
@@ -32,8 +34,8 @@ npm run benchmark:public
 ## Three BM25 misses
 
 - **Identifier rules** · The English query matches `in` in loop examples. The naming rules are in Chinese.
-- **Printing a type** · The type overview ranks first. The specific `print(type(3.14))` example falls outside the first three results.
-- **A program that never stops** · The question describes the symptom without using the lesson's term for an infinite loop (死循环). A conditional statement ranks first.
+- **Printing a type** · The first result explains `type()` and lists `3.14` as a float. The requested `print(type(3.14))` code is in the next passage, ranked fourth.
+- **A program that never stops** · The question describes the symptom without using the lesson's term for an infinite loop (死循环). A conditional statement ranks first and the target ranks ninth.
 
 ## Results
 

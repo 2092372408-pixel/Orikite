@@ -17,7 +17,15 @@ const python = path.join(destination, process.platform === 'win32' ? 'python.exe
 const packages = path.join(destination, process.platform === 'win32' ? 'Lib/site-packages' : 'lib/python3.13/site-packages');
 const requirements = path.join(staging, 'python-requirements.txt');
 execFileSync(uv, ['export', '--project', __dirname, '--locked', '--python', python, '--no-dev', '--no-emit-project', '--output-file', requirements, '--quiet'], { stdio: 'inherit' });
-execFileSync(uv, ['pip', 'install', '--python', python, '--target', packages, '--only-binary=:all:', '--link-mode', 'copy', '--require-hashes', '-r', requirements], { stdio: 'inherit' });
+// Cryptography no longer ships Intel Mac wheels. Keep OpenSSL inside the portable runtime.
+const intelMac = process.platform === 'darwin' && process.arch === 'x64';
+const buildEnv = intelMac ? {
+  ...process.env, OPENSSL_STATIC: '1',
+  OPENSSL_DIR: execFileSync('brew', ['--prefix', 'openssl@3'], { encoding: 'utf8' }).trim(),
+} : process.env;
+execFileSync(uv, ['pip', 'install', '--python', python, '--target', packages, '--only-binary=:all:',
+  ...(intelMac ? ['--no-binary=cryptography'] : []), '--link-mode', 'copy', '--require-hashes', '-r', requirements],
+  { stdio: 'inherit', env: buildEnv });
 const interpreter = JSON.parse(execFileSync(python, ['-I', '-X', 'utf8', '-c',
   'import sys, platform, json, sqlite3, fastembed, markitdown; print(json.dumps({"version": list(sys.version_info[:3]), "platform": sys.platform, "machine": platform.machine()}))'],
   { encoding: 'utf8', timeout: 60000 }));
@@ -38,15 +46,27 @@ if (!policy.ok || !graph.ok || !Array.isArray(graph.nodes) || !precheck.ok || !g
   throw Error('The bundled learning rules, graph or diagnostic Python entry point is unavailable.');
 }
 execFileSync(python, ['-I', '-X', 'utf8', '-c', `
-import io, runpy, sys
+import io, runpy, sys, tempfile
+from pathlib import Path
+from filelock import FileLock
+from bs4 import BeautifulSoup
 from PIL import Image
+assert BeautifulSoup("<p>Lesson</p>", "html.parser").select_one("p").text == "Lesson"
 source = io.BytesIO()
 Image.new("RGBA", (2000, 1000), "orange").save(source, "PNG")
-preview = runpy.run_path(sys.argv[1])["raster"](source.getvalue())
+images = runpy.run_path(sys.argv[1])
+preview = images["raster"](source.getvalue())
 with Image.open(io.BytesIO(preview)) as image:
     image.load()
     assert (image.format, image.mode, image.size) == ("JPEG", "RGB", (1600, 800))
-`, path.join(backend, 'server/kb/material_images.py')], { timeout: 10000 });
+    with tempfile.TemporaryDirectory() as folder, FileLock(Path(folder) / "preview.lock", timeout=2):
+        pdf, page = Path(folder) / "lesson.pdf", Path(folder) / "page.jpg"
+        image.save(pdf)
+        images["render"](pdf, 1, str(page))
+        with Image.open(page) as rendered:
+            rendered.load()
+            assert rendered.format == "JPEG" and max(rendered.size) <= 1600
+`, path.join(backend, 'server/kb/material_images.py')], { timeout: 30000 });
 console.log('Bundled Python, learning rules, graph, diagnostic execution, image previews, conversion and embeddings ready.');
 if (process.platform === 'darwin') execFileSync(python, ['-I', '-c',
   'from PIL import Image; import sys; Image.open(sys.argv[1]).convert("RGBA").resize((1024, 1024), Image.Resampling.LANCZOS).save(sys.argv[2])',
