@@ -9,6 +9,6 @@ dependencies = [
   # This CPU runtime provides wheels for both Intel and Apple Silicon Macs.
   "onnxruntime==1.23.2; sys_platform == 'darwin'",
   "onnxruntime==1.31.0; sys_platform == 'win32'",
-  "cryptography>=50.0.0",
+  "cryptography>=51.0.1",
   "magika==0.6.2",
 ]
