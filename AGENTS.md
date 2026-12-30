@@ -2,6 +2,7 @@
 
 - GitHub synchronization covers product source, launchers, licenses, approved user documentation and marketing assets only.
 - Personal career/interview/resume materials, internal test suites, fixtures, evaluation datasets, reports, logs, API keys and user learning data stay local. A request to push or release the project does not authorize publishing them.
+- Only the explicitly listed files in `engineering/` are approved for public regression testing. Use synthetic inputs and bundled public course content. Run `npm run test:public` and review changes to the public benchmark before committing.
 - Preserve local private files when removing them from Git. Never stage the whole workspace without inspecting the staged paths and diff.
 - `.github/publication-files.json` is the publication allowlist. New documentation/data paths require an explicit publication decision; do not expand it just to make a failing check pass.
 - Before pushing, run `npm run check:publication -- --staged` and inspect `git diff --cached`. CI and desktop packaging must run the same guard. Do not upload private verification reports as Actions artifacts.

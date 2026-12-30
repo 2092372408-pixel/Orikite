@@ -11,7 +11,9 @@
 
 ## Verification
 
-- [ ] `npm run check:publication`
+- [ ] `npm run check:publication -- --staged`
+- [ ] `npm run test:public`
+- [ ] Explained any benchmark changes, including new misses
 - [ ] Relevant workflow tested manually
 - [ ] Documentation updated where needed
 
@@ -22,3 +24,5 @@
 ## Notes for reviewers
 
 <!-- Risks, trade-offs, follow-up work, or anything reviewers should know. -->
+
+<!-- For releases, link the changelog and versioned release notes. Keep private data and logs out of this PR. -->
