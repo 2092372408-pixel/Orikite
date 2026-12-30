@@ -45,17 +45,17 @@ jobs:
       publish: ${{ steps.identity.outputs.publish }}
       build: ${{ steps.identity.outputs.build }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - name: Check publication boundary
         run: npm run check:publication
       - name: Validate stable version, reviewed commit and immutable release identity
         id: identity
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const fs = require('node:fs');
@@ -132,14 +132,14 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.preflight.outputs.commit }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
       - name: Install build tools
@@ -176,7 +176,7 @@ jobs:
             APP="$(dirname "$(dirname "${{ matrix.executable }}")")"
             node .github/check-publication.cjs "--directory=$APP/Resources/backend"
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Orikite-${{ matrix.platform }}-${{ matrix.arch }}
           path: |
@@ -200,13 +200,13 @@ jobs:
       RELEASE_VERSION: ${{ needs.preflight.outputs.version }}
       RELEASE_COMMIT: ${{ needs.preflight.outputs.commit }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.preflight.outputs.commit }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: packages
           merge-multiple: true
@@ -239,7 +239,7 @@ jobs:
           NODE
       - name: Recheck immutable tag and allow only a draft for the same commit
         id: publication
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const tag = process.env.RELEASE_TAG, commit = process.env.RELEASE_COMMIT;
@@ -261,7 +261,7 @@ jobs:
             if (release && !release.draft) core.notice('This version was already published; no release assets were modified.');
       - name: Upload installers to an unpublished draft
         if: steps.publication.outputs.ready == 'true'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.preflight.outputs.tag }}
           target_commitish: ${{ needs.preflight.outputs.commit }}
@@ -274,7 +274,7 @@ jobs:
           files: packages/*
       - name: Verify uploaded assets before publishing the latest stable release
         if: steps.publication.outputs.ready == 'true'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const fs = require('node:fs');
