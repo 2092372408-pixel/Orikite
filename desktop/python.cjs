@@ -37,7 +37,17 @@ const grade = run('server/coding/judge.py', JSON.stringify({ code: 'value = sum(
 if (!policy.ok || !graph.ok || !Array.isArray(graph.nodes) || !precheck.ok || !grade.startsWith('EDUPILOT_CHECKS:1')) {
   throw Error('The bundled learning rules, graph or diagnostic Python entry point is unavailable.');
 }
-console.log('Bundled Python, learning rules, graph, diagnostic execution, conversion and embeddings ready.');
+execFileSync(python, ['-I', '-X', 'utf8', '-c', `
+import io, runpy, sys
+from PIL import Image
+source = io.BytesIO()
+Image.new("RGBA", (2000, 1000), "orange").save(source, "PNG")
+preview = runpy.run_path(sys.argv[1])["raster"](source.getvalue())
+with Image.open(io.BytesIO(preview)) as image:
+    image.load()
+    assert (image.format, image.mode, image.size) == ("JPEG", "RGB", (1600, 800))
+`, path.join(backend, 'server/kb/material_images.py')], { timeout: 10000 });
+console.log('Bundled Python, learning rules, graph, diagnostic execution, image previews, conversion and embeddings ready.');
 if (process.platform === 'darwin') execFileSync(python, ['-I', '-c',
   'from PIL import Image; import sys; Image.open(sys.argv[1]).convert("RGBA").resize((1024, 1024), Image.Resampling.LANCZOS).save(sys.argv[2])',
   path.join(root, 'public/logo-mark.png'), path.join(staging, 'Orikite.png')], { stdio: 'inherit' });

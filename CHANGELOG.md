@@ -4,6 +4,7 @@
 
 - Added [public regression tests](engineering/public.test.cjs) and a [reproducible retrieval benchmark](engineering/BENCHMARK.md) to CI.
 - Updated the npm lockfile and added weekly dependency checks.
+- Updated Pillow to 13.0.0 and FastEmbed to 0.9.1 for desktop and Docker. Desktop builds now verify image preview conversion.
 
 ## [2.6.0](https://github.com/2092372408-pixel/Orikite/releases/tag/v2.6.0) · 2026-12-22
 

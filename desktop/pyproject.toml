@@ -3,7 +3,8 @@ name = "edupilot-desktop-runtime"
 version = "1.0.0"
 requires-python = ">=3.13,<3.14"
 dependencies = [
-  "fastembed==0.8.0",
+  "fastembed==0.9.1",
+  "pillow==13.0.0",
   "markitdown[pdf,docx,pptx]==0.1.7",
   # This CPU runtime provides wheels for both Intel and Apple Silicon Macs.
   "onnxruntime==1.23.2; sys_platform == 'darwin'",
