@@ -21,6 +21,8 @@
 
 <p align="center"><a href="https://github.com/2092372408-pixel/Orikite/releases/latest">下载桌面版</a> &nbsp;·&nbsp; <a href="https://edupilot.online/mobile/?lang=zh">手机网页版</a> &nbsp;·&nbsp; <a href="https://github.com/2092372408-pixel/Orikite/issues/new?template=learning_feedback.yml">反馈</a></p>
 
+**开发者 / 工程验证** · [核心代码与基准报告](engineering/BENCHMARK.md) · [回归测试](engineering/public.test.cjs) · [CI 运行记录](https://github.com/2092372408-pixel/Orikite/actions/workflows/ci.yml) · [版本记录](CHANGELOG.md)
+
 [![同一示例账号登录后的 Orikite 电脑与手机主页，两端都可以从 Python 循环继续学习](docs/showcase/workspace-zh.jpg)](https://edupilot.online/?lang=zh&signin=1)
 
 <p align="center"><b>13 门双语课程</b>　·　63 节讲义　·　127 道练习　·　Windows 与 macOS 桌面应用</p>

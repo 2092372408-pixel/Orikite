@@ -21,6 +21,8 @@
 
 <p align="center"><a href="https://github.com/2092372408-pixel/Orikite/releases/latest">Get the desktop app</a> &nbsp;·&nbsp; <a href="https://edupilot.online/mobile/?lang=en">Mobile web</a> &nbsp;·&nbsp; <a href="https://github.com/2092372408-pixel/Orikite/issues/new?template=learning_feedback.yml">Feedback</a></p>
 
+**Developer / Engineering Evidence** · [Code map and benchmark](engineering/BENCHMARK.md) · [Regression tests](engineering/public.test.cjs) · [CI runs](https://github.com/2092372408-pixel/Orikite/actions/workflows/ci.yml) · [Changelog](CHANGELOG.md)
+
 [![Orikite on desktop and mobile, signed in to the same demo account and ready to resume the Python lesson on loops](docs/showcase/workspace-en.jpg)](https://edupilot.online/?lang=en&signin=1)
 
 <p align="center"><b>13 bilingual courses</b>　·　63 lessons　·　127 questions　·　Windows and macOS</p>

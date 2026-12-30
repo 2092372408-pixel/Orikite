@@ -28,7 +28,9 @@ Until updated contribution terms are published, please use Issues for bug report
 git clone https://github.com/2092372408-pixel/Orikite.git
 cd Orikite
 npm ci
+git config core.hooksPath .githooks
 npm run check:publication
+npm run test:public
 npm start
 ```
 
@@ -58,10 +60,15 @@ Once contribution terms are confirmed, please:
 - Update documentation when user-facing behavior changes.
 - Include screenshots or a short recording for UI changes.
 - Add or update tests where practical.
-- Run `npm run check:publication` before opening the PR.
+- Use a topic branch and target `master`. Resolve review conversations and keep the branch current with master.
+- Inspect `git diff --cached`, then run `npm run check:publication -- --staged` and `npm run test:public`.
 - Never commit API keys, credentials, private datasets, or personal learning records.
 
-The CI workflows also run publication-boundary checks and platform-specific desktop smoke tests. A green CI run is helpful, but it does not replace manual testing of the affected workflow.
+CI checks the public regressions, Docker build and desktop startup on Windows and macOS. Changes to packaging inputs also trigger installer checks. Review dependency PRs against these checks before merging.
+
+Use synthetic examples in the [public suite](engineering/public.test.cjs). If retrieval changes, run `npm run benchmark:public`, review every changed rank and update the tables after `<!-- results -->` in the [report](engineering/BENCHMARK.md). Explain changes in the PR. Version new question sets separately.
+
+Record changes under Unreleased in the [changelog](CHANGELOG.md). For a desktop release, reconcile package versions and add bilingual notes under `docs/releases/` before tagging the merged commit. Link the release and its checksum file in the changelog.
 
 ## Questions
 
